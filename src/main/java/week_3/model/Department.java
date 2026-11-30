@@ -1,16 +1,51 @@
+
 package week_3.model;
+
 import jakarta.persistence.*;
 import java.util.*;
-@Entity @Table(name="departments")
+
+@Entity
+@Table(name = "departments")
 public class Department {
- @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
- @Column(nullable=false,unique=true,length=80) private String name;
- // Persisting a new Department also persists new Employees attached through addEmployee.
- // REMOVE is deliberately excluded: deleting a department must not silently delete its employees.
- @OneToMany(mappedBy="department",fetch=FetchType.LAZY,cascade=CascadeType.PERSIST)
- private List<Employee> employees=new ArrayList<>();
- protected Department(){}
- public Department(String name){this.name=name;}
- public void addEmployee(Employee employee){employees.add(employee);employee.assignDepartment(this);}
- public Long getId(){return id;} public String getName(){return name;}
+
+ @Id
+ @GeneratedValue(strategy = GenerationType.IDENTITY)
+ private Long id;
+
+ @Column(nullable = false, unique = true, length = 80)
+ private String name;
+
+ // Persist new employees attached through addEmployee.
+ // REMOVE is excluded to protect employees when deleting departments.
+ @OneToMany(
+         mappedBy = "department",
+         fetch = FetchType.LAZY,
+         cascade = CascadeType.PERSIST
+ )
+ private List<Employee> employees = new ArrayList<>();
+
+ protected Department() {
+ }
+
+ public Department(String name) {
+  this.name = name;
+ }
+
+ public void addEmployee(Employee employee) {
+  employees.add(employee);
+  employee.assignDepartment(this);
+ }
+
+ // Controlled update method
+ public void rename(String name) {
+  this.name = name;
+ }
+
+ public Long getId() {
+  return id;
+ }
+
+ public String getName() {
+  return name;
+ }
 }

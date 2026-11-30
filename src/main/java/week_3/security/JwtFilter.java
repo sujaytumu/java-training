@@ -16,7 +16,12 @@ import org.springframework.web.filter.OncePerRequestFilter;
   if(h!=null&&h.startsWith("Bearer ")&&SecurityContextHolder.getContext().getAuthentication()==null)try{
    UserDetails u=users.loadUserByUsername(jwt.subject(h.substring(7)));
    var a=new UsernamePasswordAuthenticationToken(u,null,u.getAuthorities());a.setDetails(new WebAuthenticationDetailsSource().buildDetails(req));SecurityContextHolder.getContext().setAuthentication(a);
-  }catch(RuntimeException ex){SecurityContextHolder.clearContext();}
+  }
+  catch (RuntimeException ex) {
+   ex.printStackTrace(); // TEMPORARY DEBUGGING
+   SecurityContextHolder.clearContext();
+  }
+  //catch(RuntimeException ex){SecurityContextHolder.clearContext();}
   chain.doFilter(req,res);
  }
 }
