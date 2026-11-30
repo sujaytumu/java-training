@@ -122,9 +122,6 @@
         <!-- Week 3 configuration and Flyway files live in this additional resource folder. -->
         <resources>
             <resource>
-                <directory>src/main/resources</directory>
-            </resource>
-            <resource>
                 <directory>src/main/java/week_3/resources</directory>
             </resource>
         </resources>
