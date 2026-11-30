@@ -2,10 +2,10 @@ package week_3.repo;
 import week_3.model.Employee;
 import jakarta.persistence.LockModeType;
 import java.util.*;
-import org.springframework.data.model.*;
-import org.springframework.data.jpa.repo.*;
-import org.springframework.data.jpa.model.Specification;
-import org.springframework.data.repo.query.Param;
+import org.springframework.data.domain.*;
+import org.springframework.data.jpa.repository.*;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.repository.query.Param;
 public interface EmployeeRepository extends JpaRepository<Employee,Long>,JpaSpecificationExecutor<Employee>{
  boolean existsByEmail(String email);
  // JPQL uses Java entity and property names, not physical table/column names.

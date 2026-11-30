@@ -4,8 +4,8 @@ import week_3.dto.ApiDtos.*;
 import week_3.repo.*;
 import jakarta.persistence.EntityNotFoundException;
 import java.util.Set;
-import org.springframework.data.model.*;
-import org.springframework.data.jpa.model.Specification;
+import org.springframework.data.domain.*;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 @Service public class EmployeeService {
