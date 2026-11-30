@@ -9,8 +9,8 @@ There is ONE Spring Boot application and ONE Employee/Department/Attendance doma
 ## Before starting
 
 - JDK 21, IntelliJ IDEA, Maven and Postman.
-- Open this folder as a Maven project: src/main/java/week_3/pom.xml.
-- Wait for Maven sync. Run mvn clean test, then mvn spring-boot:run.
+- Open the repository root `java-training/pom.xml` as the Maven project. Do not import a separate Week 3 Maven module.
+- Wait for Maven sync. From the repository root, run `mvn clean test`, then `mvn spring-boot:run`.
 - Default profile is local and uses in-memory H2. No PostgreSQL installation is required for the first run.
 - Base URL: http://localhost:8080; Swagger UI: /swagger-ui/index.html; health: /actuator/health.
 

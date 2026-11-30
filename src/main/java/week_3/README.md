@@ -48,7 +48,9 @@ A runnable Spring Boot application connecting the concepts from Days 11–15 in 
 
 ## Run
 
-Use JDK 21 and Maven. Open this folder as a Maven project, then run:
+The Maven build is defined by the repository-root `pom.xml`; Week 3 does not need a separate nested Maven project.
+
+Use JDK 21 and Maven. Open the **repository root** (`java-training/pom.xml`) as the Maven project. Week 3 uses the root Maven build so IntelliJ resolves Spring Security, JWT, Flyway and test dependencies. Then run these commands from the repository root:
 
 ```bash
 mvn clean test
