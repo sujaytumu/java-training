@@ -6,7 +6,7 @@ A runnable Spring Boot application connecting the concepts from Days 11–15 in 
 
 | Concept | Implementation | Responsibility |
 |---|---|---|
-| IoC and Dependency Injection | config/, controller/, service/, repository/ | Spring creates objects and injects dependencies |
+| IoC and Dependency Injection | config/, controller/, service/, repo/ | Spring creates objects and injects dependencies |
 | Bean scopes and lifecycle | config/TraceToken.java, LifecycleProbe.java | Demonstrate singleton/prototype scope and bean lifecycle callbacks |
 | Java configuration and qualifiers | config/AppConfig.java, ClockConsumer.java | Register beans and select the required implementation |
 | Conditional and custom auto-configuration | config/EmployeeFeatureAutoConfiguration.java | Register optional functionality based on configuration |
@@ -14,12 +14,12 @@ A runnable Spring Boot application connecting the concepts from Days 11–15 in 
 | Profiles and external configuration | resources/application*.properties, config/AppProperties.java | Switch local/dev/prod settings without changing Java code |
 | REST and DTOs | controller/, dto/ApiDtos.java | Expose versioned HTTP endpoints without returning entities |
 | Validation and error handling | dto/, exception/ApiExceptionHandler.java | Reject invalid input and return consistent API errors |
-| JPA relationships and queries | domain/, repository/ | Map Employee, Department and Attendance; query persistent data |
-| Transactions and locking | service/, repository/EmployeeRepository.java | Define transaction boundaries and demonstrate optimistic/pessimistic locking |
-| N+1 query mitigation | repository/EmployeeRepository.java | Fetch the department with the employee query using EntityGraph |
+| JPA relationships and queries | model/, repo/ | Map Employee, Department and Attendance; query persistent data |
+| Transactions and locking | service/, repo/EmployeeRepository.java | Define transaction boundaries and demonstrate optimistic/pessimistic locking |
+| N+1 query mitigation | repo/EmployeeRepository.java | Fetch the department with the employee query using EntityGraph |
 | Database migrations and pooling | resources/db/migration/, application.properties | Manage schema changes with Flyway and connections with HikariCP |
 | JWT and authorization | security/, controller/AuthController.java | Authenticate requests and enforce role-based access |
-| Automated testing | src/test/java/ | Test service behavior, idempotency and the security request flow |
+| Automated testing | test/ | Test service behavior, idempotency and the security request flow |
 
 ## End-to-end flow
 

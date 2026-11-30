@@ -1,0 +1,26 @@
+package week_3.repo;
+import week_3.model.Employee;
+import jakarta.persistence.LockModeType;
+import java.util.*;
+import org.springframework.data.model.*;
+import org.springframework.data.jpa.repo.*;
+import org.springframework.data.jpa.model.Specification;
+import org.springframework.data.repo.query.Param;
+public interface EmployeeRepository extends JpaRepository<Employee,Long>,JpaSpecificationExecutor<Employee>{
+ boolean existsByEmail(String email);
+ // JPQL uses Java entity and property names, not physical table/column names.
+ @Query("select e from Employee e where lower(e.name) like lower(concat('%', :name, '%'))")
+ List<Employee> searchByName(@Param("name") String name);
+ // Pessimistic locking holds a database write lock for this row until transaction completion.
+ @Lock(LockModeType.PESSIMISTIC_WRITE)
+ @Query("select e from Employee e where e.id=:id")
+ Optional<Employee> findByIdForUpdate(@Param("id") Long id);
+ // Fetch department in the page query to avoid one lazy SELECT per employee (this use case's N+1).
+ @Override @EntityGraph(attributePaths="department")
+ Page<Employee> findAll(Specification<Employee> spec,Pageable pageable);
+ @EntityGraph(attributePaths="department") @Query("select e from Employee e")
+ List<Employee> findAllWithDepartment();
+ // Native SQL uses the actual table name.
+ @Query(value="select count(*) from employees",nativeQuery=true)
+ long countEmployeesNative();
+}

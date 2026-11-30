@@ -21,13 +21,13 @@ If the first build fails, stop and fix the build before adding concepts. Do not 
 ## Day 11 — Spring container, IoC/DI, beans and AOP
 
 ### Files to open in order
-1. employee_management/Main.java
-2. employee_management/config/AppConfig.java
-3. employee_management/config/ClockConsumer.java
-4. employee_management/config/TraceToken.java
-5. employee_management/config/LifecycleProbe.java
-6. employee_management/aspect/ServiceLoggingAspect.java
-7. employee_management/controller/EmployeeController.java → service/EmployeeService.java → repository/EmployeeRepository.java
+1. Main.java
+2. config/AppConfig.java
+3. config/ClockConsumer.java
+4. config/TraceToken.java
+5. config/LifecycleProbe.java
+6. aspect/ServiceLoggingAspect.java
+7. controller/EmployeeController.java → service/EmployeeService.java → repo/EmployeeRepository.java
 
 ### Run and observe
 - Start the app. Find the LifecycleProbe initialization log.
@@ -56,8 +56,8 @@ Change ClockConsumer to request the primary Clock, run, then restore @Qualifier(
 - resources/application-local.properties
 - resources/application-dev.properties
 - resources/application-prod.properties
-- employee_management/config/AppProperties.java
-- employee_management/config/AppConfig.java
+- config/AppProperties.java
+- config/AppConfig.java
 
 ### Run and observe
 - Start with no profile argument: local is selected by spring.profiles.default.
@@ -114,8 +114,8 @@ Send one valid and two invalid employee payloads. For each, explain which layer 
 ## Day 14 — JPA, relationships, transactions and query performance
 
 ### Files
-1. domain/Department.java, domain/Employee.java, domain/Attendance.java
-2. repository/EmployeeRepository.java, repository/EmployeeSpecifications.java
+1. model/Department.java, model/Employee.java, model/Attendance.java
+2. repo/EmployeeRepository.java, repo/EmployeeSpecifications.java
 3. service/EmployeeService.java, service/AttendanceService.java, service/AuditService.java
 4. resources/db/migration/V1__initial_schema.sql
 5. resources/application-local.properties
@@ -155,7 +155,7 @@ Explain the SQL generated for employee listing, then explain why the department 
 - security/JwtFilter.java
 - controller/AuthController.java
 - controller/EmployeeController.java
-- src/test/java/
+- test/
 
 ### Run and observe
 - Login as admin: admin / admin123; login as reader: reader / reader123.
