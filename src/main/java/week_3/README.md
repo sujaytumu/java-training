@@ -65,6 +65,32 @@ Base URL: `http://localhost:8080`
 
 The local profile is selected by default. For PostgreSQL, configure `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`, then activate the dev profile. Production additionally requires a strong `JWT_SECRET`. Never use the demo credentials or fallback JWT key in production.
 
+### Use MySQL Workbench (persistent local database)
+
+1. Start your local MySQL Server and connect to it from MySQL Workbench.
+2. Run this once in a Workbench SQL tab:
+
+```sql
+CREATE DATABASE week3db;
+```
+
+3. In IntelliJ, open **Run → Edit Configurations → Main** and set **Program arguments** to:
+
+```text
+--spring.profiles.active=mysql
+```
+
+4. Set the Run Configuration environment variables (do not commit your password):
+
+```text
+DB_USERNAME=root
+DB_PASSWORD=your_mysql_password
+```
+
+5. Run `week_3.Main`. Flyway creates the `departments`, `employees` and `attendance` tables in `week3db`. Refresh the Schemas panel in Workbench to see them.
+
+The default `local` profile still uses H2. The separate `mysql` profile uses MySQL Connector/J and a MySQL-specific Flyway migration. Hibernate uses `ddl-auto=validate`, so Flyway owns schema creation and Hibernate checks that the entity mappings match it.
+
 ## Hands-on experiments
 
 - Change the ClockConsumer qualifier and observe which Clock bean Spring injects.
