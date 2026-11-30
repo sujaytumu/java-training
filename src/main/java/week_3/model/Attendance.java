@@ -9,6 +9,6 @@ public class Attendance {
  @Enumerated(EnumType.STRING) @Column(nullable=false,length=16) private Status status;
  protected Attendance(){}
  public Attendance(Employee e,LocalDate d,Status s){employee=e;attendanceDate=d;status=s;}
- public Long getId(){return id;} public LocalDate getAttendanceDate(){return attendanceDate;} public Status getStatus(){return status;}
+ public Long getId(){return id;} public Employee getEmployee(){return employee;} public LocalDate getAttendanceDate(){return attendanceDate;} public Status getStatus(){return status;}
  public enum Status{PRESENT,ABSENT,LEAVE}
 }
