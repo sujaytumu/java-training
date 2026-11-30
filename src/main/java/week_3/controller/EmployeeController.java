@@ -14,7 +14,6 @@ import java.net.URI;
 @RestController
 @RequestMapping("/api/v1/employees")
 public class EmployeeController {
-
     private final EmployeeService service;
 
     public EmployeeController(EmployeeService service) {
@@ -23,14 +22,9 @@ public class EmployeeController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<EmployeeResponse> create(
-            @Valid @RequestBody EmployeeRequest request) {
-
+    public ResponseEntity<EmployeeResponse> create(@Valid @RequestBody EmployeeRequest request) {
         EmployeeResponse employee = service.create(request);
-
-        return ResponseEntity
-                .created(URI.create("/api/v1/employees/" + employee.id()))
-                .body(employee);
+        return ResponseEntity.created(URI.create("/api/v1/employees/" + employee.id())).body(employee);
     }
 
     @GetMapping
@@ -41,7 +35,6 @@ public class EmployeeController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "name") String sortBy,
             @RequestParam(defaultValue = "asc") String direction) {
-
         return service.list(name, departmentId, page, size, sortBy, direction);
     }
 
@@ -52,19 +45,14 @@ public class EmployeeController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public EmployeeResponse replace(
-            @PathVariable Long id,
-            @Valid @RequestBody EmployeeRequest request) {
-
+    public EmployeeResponse replace(@PathVariable Long id, @Valid @RequestBody EmployeeRequest request) {
         return service.replace(id, request);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-
         service.delete(id);
-
         return ResponseEntity.noContent().build();
     }
 }

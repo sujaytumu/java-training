@@ -1,3 +1,4 @@
+
 package week_3.service;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -36,7 +37,6 @@ public class EmployeeService {
         String email = r.email().trim().toLowerCase();
         if (employees.existsByEmail(email)) throw new IllegalArgumentException("Email already registered");
         Department d = departments.findById(r.departmentId()).orElseThrow(() -> new EntityNotFoundException("Department not found"));
-        // Save the owning Employee explicitly. Department also shows a safe CascadeType.PERSIST mapping example.
         Employee e = employees.save(new Employee(r.name().trim(), email, r.salary(), d));
         audit.record("CREATED", e.getId());
         return map(e);
@@ -75,13 +75,6 @@ public class EmployeeService {
         Employee e = employees.findById(id).orElseThrow(() -> new EntityNotFoundException("Employee not found: " + id));
         employees.delete(e);
         audit.record("DELETED", id);
-    }
-
-    @Transactional
-    public EmployeeResponse updateSalaryWithWriteLock(Long id, java.math.BigDecimal salary) {
-        Employee e = employees.findByIdForUpdate(id).orElseThrow(() -> new EntityNotFoundException("Employee not found: " + id));
-        e.replace(e.getName(), e.getEmail(), salary, e.getDepartment());
-        return map(employees.save(e));
     }
 
     private EmployeeResponse map(Employee e) {
