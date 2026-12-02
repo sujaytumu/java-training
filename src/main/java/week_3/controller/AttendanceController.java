@@ -10,7 +10,7 @@ import week_3.service.AttendanceService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/attendance")
+@RequestMapping("/api/v1/attendance")//map http req to controller
 public class AttendanceController {
     private final AttendanceService service;
 

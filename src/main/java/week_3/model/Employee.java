@@ -1,13 +1,17 @@
 
+//jpa(how java objs persisted i,e, stored) entity
 package week_3.model;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 
 @Entity
+//entity(is class) represents DB managed obj
+//@Entity says to hibernate/jpa, this cls should map Java obj to DB)
 @Table(name = "employees")
 public class Employee {
-    @Id
+    @Id//pk
+    //identity====id++ increment in sql
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
@@ -18,15 +22,19 @@ public class Employee {
     private String email;
 
     @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal salary;
+    private BigDecimal salary;//1to12.12
 
+    //lazy(N+1 rpblm) loads only emp for now, dept loads later when needed not now
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    //join emp to dept(N:1)
     @JoinColumn(name = "department_id", nullable = false)
     private Department department;
 
-    @Version
+    @Version//optimistic lock(diff versions mismatched)
     private long version;
+    //emp 101 ver=0 & 102=0, 101 updates to 1, now 102 should check 1 but sees 0
 
+    //1st cons for JPA entities creation
     protected Employee() {}
 
     public Employee(String name, String email, BigDecimal salary, Department department) {
@@ -36,6 +44,7 @@ public class Employee {
         this.department = department;
     }
 
+    //update method, use replace not update funcn
     public void replace(String name, String email, BigDecimal salary, Department department) {
         this.name = name;
         this.email = email;

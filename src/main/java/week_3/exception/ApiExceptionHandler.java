@@ -12,8 +12,9 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-@RestControllerAdvice
+@RestControllerAdvice//handles excepns
 public class ApiExceptionHandler {
+    //@valid fails, this one validn
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<?> validation(MethodArgumentNotValidException e, HttpServletRequest r) {
         Map<String, String> fields = new LinkedHashMap<>();
@@ -31,10 +32,12 @@ public class ApiExceptionHandler {
         return error(HttpStatus.BAD_REQUEST, e.getMessage(), r, Map.of());
     }
 
+    //show resp
     private ResponseEntity<?> error(HttpStatus s, String m, HttpServletRequest r, Map<String, String> f) {
         return ResponseEntity.status(s).body(new ErrorBody(Instant.now(), s.value(), s.getReasonPhrase(), m, r.getRequestURI(), f));
     }
 
+    //show error
     public record ErrorBody(Instant timestamp, int status, String error, String message, String path,
                             Map<String, String> fieldErrors) {
     }

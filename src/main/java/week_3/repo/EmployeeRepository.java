@@ -8,11 +8,16 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import week_3.model.Employee;
 
+//repo, have DB info
 public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSpecificationExecutor<Employee> {
-
+    //extending jparepo give db operations(save,delete,cnt) at runtime
+    //extending japspecific makes filters easy
     boolean existsByEmail(String email);
 
     @Override
-    @EntityGraph(attributePaths = "department")
+    @EntityGraph(attributePaths = "department")//avoids N+1 prblm....no lazy load
+    //entitygraph says when u fetched 10 emps, fetch related 10dept also together
+
+    //Foreign Key Constraint (Referential Integrity).
     Page<Employee> findAll(Specification<Employee> spec, Pageable pageable);
 }
