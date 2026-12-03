@@ -27,7 +27,7 @@ public class Employee {
     //lazy(N+1 rpblm) loads only emp for now, dept loads later when needed not now
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     //join emp to dept(N:1)
-    @JoinColumn(name = "department_id", nullable = false)
+    @JoinColumn(name = "department_id")// nullable = true default...false
     private Department department;
 
     @Version//optimistic lock(diff versions mismatched)

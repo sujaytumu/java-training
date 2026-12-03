@@ -21,7 +21,7 @@ import java.util.Set;
 
 @Service//makes class as spring bean
 public class EmployeeService {
-    //alowed oe sonly can be sorted, not all
+    //allowed ones only can be sorted, not all
     private static final Set<String> SORT = Set.of("name", "salary", "email", "id");
     private final EmployeeRepository employees;
     private final DepartmentRepository departments;

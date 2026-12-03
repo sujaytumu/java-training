@@ -24,15 +24,42 @@ public class AttendanceService {
 
     @Transactional
     public AttendanceResponse record(AttendanceRequest r) {
+        //to mark attendance, it checks emp initially, hten link
         Employee e = employees.findById(r.employeeId()).orElseThrow(() -> new EntityNotFoundException("Employee not found"));
         Attendance a = repo.save(new Attendance(e, r.attendanceDate(), r.status()));
         return map(a);
     }
 
+
+
     @Transactional(readOnly = true)
     public List<AttendanceResponse> list(Long id) {
         if (!employees.existsById(id)) throw new EntityNotFoundException("Employee not found");
         return repo.findByEmployeeIdOrderByAttendanceDateDesc(id).stream().map(this::map).toList();
+    }
+
+    //1) added
+    @Transactional
+    public AttendanceResponse update(Long id, AttendanceRequest r) {
+
+        Attendance a = repo.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Attendance not found: " + id));
+
+        Employee e = employees.findById(r.employeeId())
+                .orElseThrow(() -> new EntityNotFoundException("Employee not found"));
+
+        a.update(e, r.attendanceDate(), r.status());
+
+        return map(a);
+    }
+    //2) added
+    @Transactional
+    public void delete(Long id) {
+
+        Attendance a = repo.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Attendance not found: " + id));
+
+        repo.delete(a);
     }
 
     private AttendanceResponse map(Attendance a) {

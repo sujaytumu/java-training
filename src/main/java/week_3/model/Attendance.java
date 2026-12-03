@@ -10,8 +10,10 @@ public class Attendance {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    //lazy(N+1 rpblm) loads only emp for now, dept loads later when needed not now
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "employee_id", nullable = false)
+    //many atten for 1 emp(N:1)
+    @JoinColumn(name = "employee_id", nullable = false)//cant be null
     private Employee employee;
     @Column(name = "attendance_date", nullable = false)
     private LocalDate attendanceDate;
@@ -23,6 +25,13 @@ public class Attendance {
     }
 
     public Attendance(Employee e, LocalDate d, Status s) {
+        employee = e;
+        attendanceDate = d;
+        status = s;
+    }
+
+    //this method
+    public void update(Employee e, LocalDate d, Status s) {
         employee = e;
         attendanceDate = d;
         status = s;

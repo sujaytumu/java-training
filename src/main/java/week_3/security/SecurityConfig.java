@@ -62,7 +62,8 @@ public class SecurityConfig {
     SecurityFilterChain chain(HttpSecurity h, JwtFilter f) throws Exception {
         //csrf=Cross-Site Request Forgery.
         h.csrf(c -> c.disable()).cors(c -> c.configurationSource(corsSource())).sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(a -> a.requestMatchers("/api/v1/auth/login", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/health", "/h2-console/**").permitAll().anyRequest().authenticated())
+                .authorizeHttpRequests(a -> a.requestMatchers("/api/v1/auth/login", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/health", "/h2-console/**").permitAll()
+                        .anyRequest().authenticated())
         //controls when an un-authenticated request tries to access a protected resource.
         .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .headers(x -> x.frameOptions(y -> y.sameOrigin())).addFilterBefore(f, UsernamePasswordAuthenticationFilter.class);
