@@ -146,7 +146,7 @@ hands-on experiment before moving on.
 
 # Week 4 Addendum: Employee & HR Management Backend
 
-Week 4 is a separate Maven module. The copied Week 3 code, comments and file layout are retained as the starting point; new HR workflows are added in this module. Week 3 in the repository is not changed.
+Week 4 lives at `src/main/java/week_4`, alongside `week_3` and the other day/week packages. It follows the repository's shared Maven project structure and has no nested `pom.xml`. The copied Week 3 code, comments and file layout are retained as the starting point; new HR workflows are added in Week 4. Week 3 in the repository is not changed.
 
 ## Week 4 additions
 
@@ -161,7 +161,7 @@ Week 4 is a separate Maven module. The copied Week 3 code, comments and file lay
 
 ## Run Week 4
 
-Open the `week_4` folder as its own Maven project in IntelliJ, using JDK 21. Configure MySQL and Redis, then run `week_4.Main`.
+Open the repository root (`java-training/pom.xml`) as the Maven project in IntelliJ, using JDK 21. Configure MySQL and Redis, then run `week_4.Main` from IntelliJ. From the terminal, run `mvn spring-boot:run -Dspring-boot.run.main-class=week_4.Main`.
 
 Create the database once:
 
