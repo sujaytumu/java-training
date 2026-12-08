@@ -161,7 +161,7 @@ Week 4 lives at `src/main/java/week_4`, alongside `week_3` and the other day/wee
 
 ## Run Week 4
 
-Open the repository root (`java-training/pom.xml`) as the Maven project in IntelliJ, using JDK 21. Configure MySQL and Redis, then run `week_4.Main` from IntelliJ. From the terminal, run `mvn spring-boot:run -Dspring-boot.run.main-class=week_4.Main`.
+Open the repository root (`java-training/pom.xml`) as the Maven project in IntelliJ, using JDK 21. Configure MySQL and Redis, then run `week_4.Main` from IntelliJ. From the terminal, run `mvn spring-boot:run` (the root `pom.xml` now selects `week_4.Main` as the default Spring Boot entry point).
 
 Create the database once:
 
