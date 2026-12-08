@@ -152,7 +152,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <mainClass>week_3.Main</mainClass>
+                    <mainClass>week_4.Main</mainClass>
                 </configuration>
             </plugin>
         </plugins>
