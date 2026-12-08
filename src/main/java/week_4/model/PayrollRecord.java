@@ -1,3 +1,4 @@
+
 package week_4.model;
 
 import jakarta.persistence.*;
@@ -5,9 +6,14 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
-@Table(name = "payroll_records",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"employee_id", "year_month"}))
+@Table(
+        name = "payroll_records",
+        uniqueConstraints = @UniqueConstraint(
+                columnNames = {"employee_id", "salary_month"}
+        )
+)
 public class PayrollRecord {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -16,8 +22,8 @@ public class PayrollRecord {
     @JoinColumn(name = "employee_id", nullable = false)
     private Employee employee;
 
-    @Column(name = "year_month", nullable = false, length = 7)
-    private String yearMonth;
+    @Column(name = "salary_month", nullable = false, length = 7)
+    private String salaryMonth;
 
     @Column(name = "gross_salary", nullable = false, precision = 12, scale = 2)
     private BigDecimal grossSalary;
@@ -37,15 +43,18 @@ public class PayrollRecord {
     protected PayrollRecord() {
     }
 
-    public PayrollRecord(Employee employee, String yearMonth, BigDecimal grossSalary,
-                         int unpaidLeaveDays, BigDecimal deductions, BigDecimal netSalary) {
+    public PayrollRecord(Employee employee, String salaryMonth,
+                         BigDecimal grossSalary, int unpaidLeaveDays,
+                         BigDecimal deductions, BigDecimal netSalary) {
         this.employee = employee;
-        recalculate(yearMonth, grossSalary, unpaidLeaveDays, deductions, netSalary);
+        recalculate(salaryMonth, grossSalary, unpaidLeaveDays,
+                deductions, netSalary);
     }
 
-    public void recalculate(String yearMonth, BigDecimal grossSalary, int unpaidLeaveDays,
-                            BigDecimal deductions, BigDecimal netSalary) {
-        this.yearMonth = yearMonth;
+    public void recalculate(String salaryMonth, BigDecimal grossSalary,
+                            int unpaidLeaveDays, BigDecimal deductions,
+                            BigDecimal netSalary) {
+        this.salaryMonth = salaryMonth;
         this.grossSalary = grossSalary;
         this.unpaidLeaveDays = unpaidLeaveDays;
         this.deductions = deductions;
@@ -55,7 +64,7 @@ public class PayrollRecord {
 
     public Long getId() { return id; }
     public Employee getEmployee() { return employee; }
-    public String getYearMonth() { return yearMonth; }
+    public String getSalaryMonth() { return salaryMonth; }
     public BigDecimal getGrossSalary() { return grossSalary; }
     public int getUnpaidLeaveDays() { return unpaidLeaveDays; }
     public BigDecimal getDeductions() { return deductions; }

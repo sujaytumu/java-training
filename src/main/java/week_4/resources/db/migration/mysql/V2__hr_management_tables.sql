@@ -1,3 +1,4 @@
+
 CREATE TABLE leave_requests
 (
     id           BIGINT       NOT NULL AUTO_INCREMENT,
@@ -15,21 +16,23 @@ CREATE TABLE leave_requests
         FOREIGN KEY (employee_id) REFERENCES employees (id)
 ) ENGINE=InnoDB;
 
+
 CREATE TABLE payroll_records
 (
     id                 BIGINT         NOT NULL AUTO_INCREMENT,
     employee_id        BIGINT         NOT NULL,
-    year_month         VARCHAR(7)     NOT NULL,
+    salary_month       VARCHAR(7)     NOT NULL,
     gross_salary       DECIMAL(12, 2) NOT NULL,
     unpaid_leave_days  INT            NOT NULL,
     deductions         DECIMAL(12, 2) NOT NULL,
     net_salary         DECIMAL(12, 2) NOT NULL,
     generated_at       TIMESTAMP      NOT NULL,
     PRIMARY KEY (id),
-    CONSTRAINT uk_payroll_employee_month UNIQUE (employee_id, year_month),
+    CONSTRAINT uk_payroll_employee_month UNIQUE (employee_id, salary_month),
     CONSTRAINT fk_payroll_employee
         FOREIGN KEY (employee_id) REFERENCES employees (id)
 ) ENGINE=InnoDB;
+
 
 CREATE TABLE audit_logs
 (

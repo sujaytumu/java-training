@@ -1,3 +1,4 @@
+
 package week_4.service;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -20,14 +21,17 @@ import java.util.List;
 
 @Service
 public class PayrollService {
+
     private final EmployeeRepository employees;
     private final LeaveRequestRepository leaves;
     private final PayrollRepository payroll;
     private final AuditService audit;
     private final NotificationService notifications;
 
-    public PayrollService(EmployeeRepository employees, LeaveRequestRepository leaves,
-                          PayrollRepository payroll, AuditService audit,
+    public PayrollService(EmployeeRepository employees,
+                          LeaveRequestRepository leaves,
+                          PayrollRepository payroll,
+                          AuditService audit,
                           NotificationService notifications) {
         this.employees = employees;
         this.leaves = leaves;
@@ -38,64 +42,142 @@ public class PayrollService {
 
     @Transactional
     public PayrollResponse generate(Long employeeId, int year, int month) {
+
         YearMonth period;
+
         try {
             period = YearMonth.of(year, month);
         } catch (RuntimeException ex) {
-            throw new IllegalArgumentException("Provide a valid year and month");
+            throw new IllegalArgumentException(
+                    "Provide a valid year and month"
+            );
         }
 
         Employee employee = employees.findById(employeeId)
-                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + employeeId));
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Employee not found: " + employeeId
+                        )
+                );
 
         List<LeaveRequest> unpaidLeaves =
                 leaves.findByEmployeeIdAndStatusAndLeaveTypeAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
-                        employeeId, LeaveStatus.APPROVED, LeaveType.UNPAID,
-                        period.atEndOfMonth(), period.atDay(1));
+                        employeeId,
+                        LeaveStatus.APPROVED,
+                        LeaveType.UNPAID,
+                        period.atEndOfMonth(),
+                        period.atDay(1)
+                );
 
-        java.util.Set<java.time.LocalDate> unpaidLeaveDates = new java.util.HashSet<>();
+        java.util.Set<java.time.LocalDate> unpaidLeaveDates =
+                new java.util.HashSet<>();
+
         unpaidLeaves.forEach(leave -> {
+
             LocalDateRange overlap = new LocalDateRange(
-                    leave.getStartDate().isBefore(period.atDay(1)) ? period.atDay(1) : leave.getStartDate(),
-                    leave.getEndDate().isAfter(period.atEndOfMonth()) ? period.atEndOfMonth() : leave.getEndDate());
-            overlap.start().datesUntil(overlap.end().plusDays(1)).forEach(unpaidLeaveDates::add);
+                    leave.getStartDate().isBefore(period.atDay(1))
+                            ? period.atDay(1)
+                            : leave.getStartDate(),
+
+                    leave.getEndDate().isAfter(period.atEndOfMonth())
+                            ? period.atEndOfMonth()
+                            : leave.getEndDate()
+            );
+
+            overlap.start()
+                    .datesUntil(overlap.end().plusDays(1))
+                    .forEach(unpaidLeaveDates::add);
         });
+
         int unpaidDays = unpaidLeaveDates.size();
 
         BigDecimal gross = employee.getSalary();
-        BigDecimal deduction = gross.multiply(BigDecimal.valueOf(unpaidDays))
-                .divide(BigDecimal.valueOf(period.lengthOfMonth()), 2, RoundingMode.HALF_UP);
-        BigDecimal net = gross.subtract(deduction).max(BigDecimal.ZERO);
 
-        PayrollRecord record = payroll.findByEmployeeIdAndYearMonth(employeeId, period.toString())
-                .orElseGet(() -> new PayrollRecord(employee, period.toString(), gross,
-                        unpaidDays, deduction, net));
-        record.recalculate(period.toString(), gross, unpaidDays, deduction, net);
+        BigDecimal deduction = gross
+                .multiply(BigDecimal.valueOf(unpaidDays))
+                .divide(
+                        BigDecimal.valueOf(period.lengthOfMonth()),
+                        2,
+                        RoundingMode.HALF_UP
+                );
+
+        BigDecimal net = gross.subtract(deduction)
+                .max(BigDecimal.ZERO);
+
+        PayrollRecord record =
+                payroll.findByEmployeeIdAndSalaryMonth(
+                                employeeId,
+                                period.toString()
+                        )
+                        .orElseGet(() ->
+                                new PayrollRecord(
+                                        employee,
+                                        period.toString(),
+                                        gross,
+                                        unpaidDays,
+                                        deduction,
+                                        net
+                                )
+                        );
+
+        record.recalculate(
+                period.toString(),
+                gross,
+                unpaidDays,
+                deduction,
+                net
+        );
+
         record = payroll.save(record);
 
-        audit.record("PAYROLL_GENERATED", "PAYROLL", record.getId(),
-                "Employee " + employeeId + ", period " + period);
-        notifications.send("PAYROLL_GENERATED", "Payroll generated for employee "
-                + employeeId + " for " + period);
+        audit.record(
+                "PAYROLL_GENERATED",
+                "PAYROLL",
+                record.getId(),
+                "Employee " + employeeId + ", period " + period
+        );
+
+        notifications.send(
+                "PAYROLL_GENERATED",
+                "Payroll generated for employee "
+                        + employeeId + " for " + period
+        );
+
         return map(record);
     }
 
     @Transactional(readOnly = true)
     public List<PayrollResponse> listForEmployee(Long employeeId) {
+
         if (!employees.existsById(employeeId)) {
             throw new EntityNotFoundException("Employee not found");
         }
-        return payroll.findByEmployeeIdOrderByYearMonthDesc(employeeId).stream()
-                .map(this::map).toList();
+
+        return payroll
+                .findByEmployeeIdOrderBySalaryMonthDesc(employeeId)
+                .stream()
+                .map(this::map)
+                .toList();
     }
 
     private PayrollResponse map(PayrollRecord record) {
-        return new PayrollResponse(record.getId(), record.getEmployee().getId(),
-                record.getEmployee().getName(), record.getYearMonth(), record.getGrossSalary(),
-                record.getUnpaidLeaveDays(), record.getDeductions(), record.getNetSalary(),
-                record.getGeneratedAt());
+
+        return new PayrollResponse(
+                record.getId(),
+                record.getEmployee().getId(),
+                record.getEmployee().getName(),
+                record.getSalaryMonth(),
+                record.getGrossSalary(),
+                record.getUnpaidLeaveDays(),
+                record.getDeductions(),
+                record.getNetSalary(),
+                record.getGeneratedAt()
+        );
     }
 
-    private record LocalDateRange(java.time.LocalDate start, java.time.LocalDate end) {
+    private record LocalDateRange(
+            java.time.LocalDate start,
+            java.time.LocalDate end
+    ) {
     }
 }
