@@ -30,10 +30,7 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
     //imported
-//    @Bean
-//    UserDetailsService users(PasswordEncoder e) {
-//        return new InMemoryUserDetailsManager(User.withUsername("admin").password(e.encode("admin123")).roles("ADMIN", "USER").build(), User.withUsername("reader").password(e.encode("reader123")).roles("USER").build());
-//    }
+
 
     @Bean
     UserDetailsService users(PasswordEncoder e) {
@@ -65,7 +62,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a.requestMatchers("/api/v1/auth/login", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/health", "/h2-console/**").permitAll()
                         .anyRequest().authenticated())
         //controls when an un-authenticated request tries to access a protected resource.
-        .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+       .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .headers(x -> x.frameOptions(y -> y.sameOrigin())).addFilterBefore(f, UsernamePasswordAuthenticationFilter.class);
         return h.build();
     }

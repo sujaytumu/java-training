@@ -15,9 +15,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
     boolean existsByEmail(String email);
 
     @Override
-    @EntityGraph(attributePaths = "department")//avoids N+1 prblm....no lazy load
-    //entitygraph says when u fetched 10 emps, fetch related 10dept also together
+    @EntityGraph(attributePaths = "department")//avoids N+1 prblm....no lazy load(10e+10d)
 
-    //Foreign Key Constraint (Referential Integrity).
+     // Returns the results as a Page containing employee records.
     Page<Employee> findAll(Specification<Employee> spec, Pageable pageable);
 }

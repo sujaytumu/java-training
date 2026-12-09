@@ -18,6 +18,7 @@ public class Main {
                 return args;
             }
         }
+
         String[] configuredArgs = java.util.Arrays.copyOf(args, args.length + 1);
         configuredArgs[args.length] = "--spring.config.location=classpath:/week_3/resources/";
         return configuredArgs;

@@ -33,7 +33,6 @@ public class EmployeeController {
     //@valid...i/ps validn before going to controlller
     public ResponseEntity<EmployeeResponse> create(@Valid @RequestBody EmployeeRequest request) {
         //contr gives req to service
-        //201 created & locn: a[pi/v1/
         EmployeeResponse employee = service.create(request);
         return ResponseEntity.created(URI.create("/api/v1/employees/" + employee.id())).body(employee);
     }
@@ -68,7 +67,6 @@ public class EmployeeController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
-        //void 204 no content
         return ResponseEntity.noContent().build();
     }
 }

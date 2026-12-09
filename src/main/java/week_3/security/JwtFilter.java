@@ -16,7 +16,7 @@ import java.io.IOException;
 //jwtfilter checks incoming req for jwt
 //authenticate user
 @Component
-//filter is executed once per request
+//filter is executed once per request(check http req before reach controller)
 public class JwtFilter extends OncePerRequestFilter {
     private final JwtService jwt;
     private final UserDetailsService users;
@@ -34,7 +34,7 @@ public class JwtFilter extends OncePerRequestFilter {
         //if authentication==null(alreayd authenticated0, ignore it
         if (h != null && h.startsWith("Bearer ") && SecurityContextHolder.getContext().getAuthentication() == null)
             try {
-                //get username && details..." Bearer"==7 chars,
+                //get username && details " Bearer"==7 chars,
                 //so from 8th char, string denotes token
                 UserDetails u = users.loadUserByUsername(jwt.subject(h.substring(7)));
                 var a = new UsernamePasswordAuthenticationToken(u, null, u.getAuthorities());
@@ -44,7 +44,8 @@ public class JwtFilter extends OncePerRequestFilter {
                 ex.printStackTrace(); // TEMPORARY DEBUGGING
                 SecurityContextHolder.clearContext();
             }
-        //catch(RuntimeException ex){SecurityContextHolder.clearContext();}
+
+        //this req done, go check with nxt filters
         chain.doFilter(req, res);
     }
 }

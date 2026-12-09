@@ -60,7 +60,7 @@ public class SecurityConfig {
     @Bean
     //req from postmanm comes to securityfilter before cont
     SecurityFilterChain chain(HttpSecurity h, JwtFilter f) throws Exception {
-        //csrf=Cross-Site Request Forgery.
+        //disabled csrf=Cross-Site Request Forgery., used only cors
         h.csrf(c -> c.disable()).cors(c -> c.configurationSource(corsSource())).sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a.requestMatchers("/api/v1/auth/login", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/health", "/h2-console/**").permitAll()
                         .anyRequest().authenticated())

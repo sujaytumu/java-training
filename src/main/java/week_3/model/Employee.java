@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 @Entity
 //entity(is class) represents DB managed obj
-//@Entity says to hibernate/jpa, this cls should map Java obj to DB)
+//@Entity says to hibernate/jpa, this cls should map Java obj to DB
 @Table(name = "employees")
 public class Employee {
     @Id//pk
@@ -24,17 +24,16 @@ public class Employee {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal salary;//1to12.12
 
-    //lazy(N+1 rpblm) loads only emp for now, dept loads later when needed not now
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    //lazy(N+1 rpblm) loads only N emp for now(1 dept), dept loads later when needed not now
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)//emprepo
     //join emp to dept(N:1)
     @JoinColumn(name = "department_id")// nullable = true default...false
     private Department department;
 
     @Version//optimistic lock(diff versions mismatched)
     private long version;
-    //emp 101 ver=0 & 102=0, 101 updates to 1, now 102 should check 1 but sees 0
 
-    //1st cons for JPA entities creation
+    //1st constructor for JPA entities creation
     protected Employee() {}
 
     public Employee(String name, String email, BigDecimal salary, Department department) {

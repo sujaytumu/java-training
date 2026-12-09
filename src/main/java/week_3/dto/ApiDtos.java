@@ -16,7 +16,7 @@ public final class ApiDtos {
                                   @NotNull @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) BigDecimal salary,
                                   @NotNull @Positive Long departmentId) {
     }//emp.name()
-    //dot validn just to accept vars typed in req,not deep validn
+    //dto validn just to accept vars typed in req,not deep validn
     public record EmployeeResponse(Long id, String name, String email, BigDecimal salary, Long departmentId,
                                    String departmentName, long version) {
     }
