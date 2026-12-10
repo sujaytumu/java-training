@@ -65,7 +65,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a.requestMatchers("/api/v1/auth/login", "/swagger-ui/**", "/v3/api-docs/**", "/actuator/health", "/h2-console/**").permitAll()
                         .anyRequest().authenticated())
         //controls when an un-authenticated request tries to access a protected resource.
-        .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+        .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))//rest erros throw 401
                 .headers(x -> x.frameOptions(y -> y.sameOrigin())).addFilterBefore(f, UsernamePasswordAuthenticationFilter.class);
         return h.build();
     }
