@@ -53,7 +53,7 @@ public class EmployeeService {
         return map(e);
     }
 
-    //a)
+    //b)get
     @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     //only to read data...
     // isolation READ_COMMITTED makes sure B reads A only after A have commit chnages...avoids dirty read
@@ -70,6 +70,7 @@ public class EmployeeService {
     }
     //b)get
     @Transactional(readOnly = true)
+    //caching only particular id(not ALL emp)
     @Cacheable(cacheNames = "employees", key = "#id")
     public EmployeeResponse get(Long id) {
         //.map(this::map) : emp when there

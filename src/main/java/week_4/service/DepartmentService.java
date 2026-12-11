@@ -37,6 +37,7 @@ public class DepartmentService {
 
     // READ
     @Transactional(readOnly = true)
+    //dept caching all emp(not particular id and dept)...so put/delete needs complete array cache deletion
     @Cacheable(cacheNames = "departments")
     public List<DepartmentResponse> list() {
 

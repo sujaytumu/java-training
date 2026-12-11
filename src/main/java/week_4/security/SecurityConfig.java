@@ -1,5 +1,7 @@
+
 package week_4.security;
 
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -48,7 +50,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    AuthenticationManager authenticationManager(AuthenticationConfiguration c) throws Exception {
+    AuthenticationManager authenticationManager(
+            AuthenticationConfiguration c) throws Exception {
         return c.getAuthenticationManager();
     }
 
@@ -60,11 +63,23 @@ public class SecurityConfig {
         return registration;
     }
 
+    // Prevents Spring Boot from registering JwtFilter twice.
+    // JwtFilter will be registered only inside Spring Security.
+//    @Bean
+//    FilterRegistrationBean<JwtFilter> jwtFilterRegistration(JwtFilter filter) {
+//        FilterRegistrationBean<JwtFilter> registration =
+//                new FilterRegistrationBean<>(filter);
+//
+//        registration.setEnabled(false);
+//        return registration;
+//    }
+
     @Bean
     SecurityFilterChain chain(HttpSecurity h, JwtFilter f) throws Exception {
         h.csrf(c -> c.disable())
                 .cors(c -> c.configurationSource(corsSource()))
-                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(s ->
+                        s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(
                                 "/api/v1/auth/login",
@@ -75,10 +90,13 @@ public class SecurityConfig {
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
-                // 401: no valid authentication; 403: authenticated but not authorized.
+                // 401: no valid authentication.
+                // 403: authenticated but not authorized.
                 .exceptionHandling(e -> e
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
-                        .accessDeniedHandler((req, res, ex) -> res.sendError(HttpStatus.FORBIDDEN.value()))
+                        .authenticationEntryPoint(
+                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+                        .accessDeniedHandler((req, res, ex) ->
+                                res.sendError(HttpStatus.FORBIDDEN.value()))
                 )
                 .headers(x -> x.frameOptions(y -> y.sameOrigin()))
                 .addFilterBefore(f, UsernamePasswordAuthenticationFilter.class);
@@ -90,10 +108,16 @@ public class SecurityConfig {
     CorsConfigurationSource corsSource() {
         CorsConfiguration c = new CorsConfiguration();
         c.setAllowedOrigins(List.of("http://localhost:3000"));
-        c.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        c.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key"));
+        c.setAllowedMethods(List.of(
+                "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"
+        ));
+        c.setAllowedHeaders(List.of(
+                "Authorization", "Content-Type", "Idempotency-Key"
+        ));
 
-        UrlBasedCorsConfigurationSource s = new UrlBasedCorsConfigurationSource();
+        UrlBasedCorsConfigurationSource s =
+                new UrlBasedCorsConfigurationSource();
+
         s.registerCorsConfiguration("/**", c);
         return s;
     }
