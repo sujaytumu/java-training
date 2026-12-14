@@ -34,17 +34,23 @@ public class MessagingService {
                              String aggregateType, Long aggregateId, String message) {
         String payload = toJson(new HrEvent(UUID.randomUUID().toString(), eventType,
                 aggregateType, aggregateId, message, Instant.now()));
-        afterCommit(() -> kafkaTemplate.send(topic, key, payload)
-                .whenComplete((result, error) -> {
-                    if (error != null) {
-                        log.error("Kafka publish failed: {}", eventType, error);
-                    } else {
-                        log.info("Kafka published {} to {} partition {} offset {}",
-                                eventType, topic,
-                                result.getRecordMetadata().partition(),
-                                result.getRecordMetadata().offset());
-                    }
-                }));
+        afterCommit(() -> {
+            try {
+                kafkaTemplate.send(topic, key, payload)
+                        .whenComplete((result, error) -> {
+                            if (error != null) {
+                                log.error("Kafka publish failed: {}", eventType, error);
+                            } else {
+                                log.info("Kafka published {} to {} partition {} offset {}",
+                                        eventType, topic,
+                                        result.getRecordMetadata().partition(),
+                                        result.getRecordMetadata().offset());
+                            }
+                        });
+            } catch (RuntimeException ex) {
+                log.error("Kafka send could not be started for event {}", eventType, ex);
+            }
+        });
     }
 
     public void sendRabbitNotification(String eventType, String message) {
