@@ -51,9 +51,13 @@ public class MessagingService {
         String payload = toJson(new HrEvent(UUID.randomUUID().toString(), eventType,
                 "NOTIFICATION", null, message, Instant.now()));
         afterCommit(() -> {
-            rabbitTemplate.convertAndSend(BrokerConfig.EXCHANGE,
-                    BrokerConfig.ROUTING_KEY, payload);
-            log.info("RabbitMQ notification published: {}", eventType);
+            try {
+                rabbitTemplate.convertAndSend(BrokerConfig.EXCHANGE,
+                        BrokerConfig.ROUTING_KEY, payload);
+                log.info("RabbitMQ notification published: {}", eventType);
+            } catch (RuntimeException ex) {
+                log.error("RabbitMQ publish failed: {}", eventType, ex);
+            }
         });
     }
 
