@@ -20,13 +20,15 @@ public class LeaveService {
     private final EmployeeRepository employees;
     private final AuditService audit;
     private final NotificationService notifications;
+    private final MessagingService messaging;
 
     public LeaveService(LeaveRequestRepository leaves, EmployeeRepository employees,
-                        AuditService audit, NotificationService notifications) {
+                        AuditService audit, NotificationService notifications, MessagingService messaging) {
         this.leaves = leaves;
         this.employees = employees;
         this.audit = audit;
         this.notifications = notifications;
+        this.messaging = messaging;
     }
 
     @Transactional
@@ -41,6 +43,8 @@ public class LeaveService {
         audit.record("LEAVE_APPLIED", "LEAVE", leave.getId(), "Employee " + employee.getId());
         notifications.send("LEAVE_APPLIED", "Leave request " + leave.getId()
                 + " submitted for employee " + employee.getId());
+        messaging.publishKafka("leave-events", "LEAVE:" + leave.getId(), "LEAVE_APPLIED", "LEAVE", leave.getId(), "Leave request submitted for employee " + employee.getId());
+        messaging.sendRabbitNotification("LEAVE_APPLIED", "Leave request " + leave.getId() + " submitted for employee " + employee.getId());
         return map(leave);
     }
 
@@ -67,6 +71,8 @@ public class LeaveService {
         leave.decide(status, actor);
         audit.record("LEAVE_" + status, "LEAVE", id, "Decision by " + actor);
         notifications.send("LEAVE_" + status, "Leave request " + id + " was " + status);
+        messaging.publishKafka("leave-events", "LEAVE:" + id, "LEAVE_" + status, "LEAVE", id, "Leave request " + id + " was " + status);
+        messaging.sendRabbitNotification("LEAVE_" + status, "Leave request " + id + " was " + status);
         return map(leave);
     }
 

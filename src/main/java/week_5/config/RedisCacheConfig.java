@@ -14,6 +14,7 @@
 //    RedisCacheConfiguration redisCacheConfiguration() {
 //        return RedisCacheConfiguration.defaultCacheConfig()
 //                .entryTtl(Duration.ofMinutes(5))
+                .computePrefixWith(cacheName -> "week5::" + cacheName + "::")
 //                .serializeValuesWith(RedisSerializationContext.SerializationPair
 //                        .fromSerializer(new GenericJackson2JsonRedisSerializer()));
 //    }

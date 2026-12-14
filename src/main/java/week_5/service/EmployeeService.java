@@ -28,12 +28,14 @@ public class EmployeeService {
     private final EmployeeRepository employees;
     private final DepartmentRepository departments;
     private final AuditService audit;
+    private final MessagingService messaging;
 
     //DI
-    public EmployeeService(EmployeeRepository e, DepartmentRepository d, AuditService a) {
+    public EmployeeService(EmployeeRepository e, DepartmentRepository d, AuditService a, MessagingService messaging) {
         employees = e;
         departments = d;
         audit = a;
+        this.messaging = messaging;
     }
 
     //a)post
@@ -50,6 +52,7 @@ public class EmployeeService {
         Employee e = employees.save(new Employee(r.name().trim(), email, r.salary(), d));
         //audit logging, "create" event recorded(info stored in audit-logs table
         audit.record("CREATED", e.getId());
+        messaging.publishKafka("employee-events", "EMPLOYEE:" + e.getId(), "EMPLOYEE_CREATED", "EMPLOYEE", e.getId(), "Employee " + e.getName() + " created");
         return map(e);
     }
 
@@ -92,6 +95,7 @@ public class EmployeeService {
         e = employees.saveAndFlush(e);// (pc=detect changes in db).
         //imp crud events stores in audit
         audit.record("UPDATED", e.getId());
+        messaging.publishKafka("employee-events", "EMPLOYEE:" + e.getId(), "EMPLOYEE_UPDATED", "EMPLOYEE", e.getId(), "Employee " + e.getName() + " updated");
         return map(e);
     }
     //d)delete
@@ -101,6 +105,7 @@ public class EmployeeService {
         Employee e = employees.findById(id).orElseThrow(() -> new EntityNotFoundException("Employee not found: " + id));
         employees.delete(e);
         audit.record("DELETED", id);
+        messaging.publishKafka("employee-events", "EMPLOYEE:" + id, "EMPLOYEE_DELETED", "EMPLOYEE", id, "Employee " + id + " deleted");
     }
     //Mapping b/w emp & dept
     //b/w api resp & db...convert entity to dto

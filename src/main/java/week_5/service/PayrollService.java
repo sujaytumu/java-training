@@ -27,17 +27,20 @@ public class PayrollService {
     private final PayrollRepository payroll;
     private final AuditService audit;
     private final NotificationService notifications;
+    private final MessagingService messaging;
 
     public PayrollService(EmployeeRepository employees,
                           LeaveRequestRepository leaves,
                           PayrollRepository payroll,
                           AuditService audit,
-                          NotificationService notifications) {
+                          NotificationService notifications,
+                          MessagingService messaging) {
         this.employees = employees;
         this.leaves = leaves;
         this.payroll = payroll;
         this.audit = audit;
         this.notifications = notifications;
+        this.messaging = messaging;
     }
 
     @Transactional
@@ -142,6 +145,8 @@ public class PayrollService {
                 "Payroll generated for employee "
                         + employeeId + " for " + period
         );
+        messaging.publishKafka("payroll-events", "PAYROLL:" + record.getId(), "PAYROLL_GENERATED", "PAYROLL", record.getId(), "Payroll generated for employee " + employeeId + " for " + period);
+        messaging.sendRabbitNotification("PAYROLL_GENERATED", "Payroll generated for employee " + employeeId + " for " + period);
 
         return map(record);
     }
