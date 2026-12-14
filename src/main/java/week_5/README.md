@@ -1,101 +1,126 @@
-# Week 5 – Kafka and RabbitMQ with the Week 4 HR Backend
+# Week 5 – Employee & HR Management with Redis, RabbitMQ and Kafka
 
-Week 5 is a separate runnable application that reuses the existing Week 4 Employee & HR Management controllers, services, repositories, entities, security and Redis caching. It adds Kafka and RabbitMQ messaging around successful Week 4 service operations.
+Week 5 is a full, separately runnable copy of the Week 4 HR backend. Controllers, DTOs, entities, repositories, security, exception handling, audit logging, payroll and Redis caching are copied into the `week_5` package. Week 5 then adds messaging directly in its service layer.
 
-- Week 4 source files are unchanged.
-- Week 5 lives alongside Week 3 and Week 4 at `src/main/java/week_5`.
-- Week 5 uses port `8082` and database `week5db`.
-- Week 5 Redis keys use the `week5::` prefix so both applications can use the same Redis server without cache collisions.
-- The root Maven project and Java 21 are shared.
+- Week 4 remains unchanged.
+- No AOP is used in Week 5.
+- Week 5 runs on port 8082 and uses database `week5db`.
+- Redis is reused from the existing Redis Docker container on port 6379. Week 5 cache keys use the `week5::` prefix to avoid colliding with Week 4.
+- RabbitMQ and Kafka are started by the included Docker Compose file.
 
-## Why Week 5 reuses Week 4
-
-The Week 5 main class scans the existing `week_4` backend and the new `week_5` messaging package. An AOP aspect observes successful Employee, Leave and Payroll service operations. This keeps the original Week 4 files untouched and avoids maintaining duplicate business logic.
-
-## RabbitMQ – background notifications
-
-Leave application, leave decision and payroll generation operations publish notification messages after the MySQL transaction commits.
+## Architecture
 
 ```text
-Week 4 LeaveService / PayrollService
-                |
-                v
-       Week 5 HrMessagingAspect
-                |
-                v
-       Spring application event
-                |
-         AFTER_COMMIT + async
-                |
-                v
-       RabbitMQ Direct Exchange
-                |
-                v
-       week5.notifications.queue
-                |
-                v
-       RabbitNotificationConsumer
+Postman
+   |
+Week 5 Controller
+   |
+Week 5 Service
+   |----------------------|
+   |                      |
+MySQL + Redis        MessagingService
+                          |
+                 after successful commit
+                     /          \
+                    /            \
+                Kafka          RabbitMQ
+             domain events    notifications
+                  |                |
+             Kafka consumer   Rabbit consumer
 ```
 
-The consumer currently logs the JSON notification. Actual email-provider integration is intentionally not configured.
+The service classes call `MessagingService` directly. `TransactionSynchronizationManager` registers broker publishing for the transaction's `afterCommit` callback, so a rolled-back database operation does not publish a success event. This is explicit service-layer integration, not AOP.
 
-## Kafka – domain-event streams
+## Kafka topics
 
-| Topic | Events |
+| Topic | Published operations |
 |---|---|
-| `employee-events` | EMPLOYEE_CREATED, EMPLOYEE_UPDATED, EMPLOYEE_DELETED |
-| `leave-events` | LEAVE_APPLIED, LEAVE_APPROVED, LEAVE_REJECTED |
-| `payroll-events` | PAYROLL_GENERATED |
+| `employee-events` | Employee created, updated and deleted |
+| `leave-events` | Leave applied, approved and rejected |
+| `payroll-events` | Payroll generated |
 
-Each topic has three partitions and one replica for the local single-broker setup. The Kafka key is `AGGREGATE_TYPE:aggregateId`, so events for the same aggregate are routed to the same partition. The `week5-hr-analytics` consumer group reads all three topics.
+The key is the aggregate type and ID (for example `EMPLOYEE:12`). Events for the same aggregate therefore map to the same partition. Each local topic has three partitions and one replica.
 
-## Run
+## RabbitMQ
 
-1. Open the repository root as the Maven project in IntelliJ and use JDK 21.
-2. Start RabbitMQ and Kafka from the repository root:
+Leave application, leave approval/rejection and payroll generation publish notification messages through a durable direct exchange and durable queue:
 
-```bash
+- Exchange: `week5.notifications.exchange`
+- Queue: `week5.notifications.queue`
+- Routing key: `notification.created`
+
+The listener currently logs received notification JSON. It is a working consumer demonstration; actual email delivery is not configured.
+
+## 1. Start the broker containers
+
+You do not need to install Kafka or RabbitMQ separately. You only need Docker Desktop running.
+
+From the repository root in PowerShell:
+
+```powershell
 docker compose -f src/main/java/week_5/docker-compose.yml up -d
 ```
 
-3. Create a separate MySQL database:
+This creates:
+- `week5-rabbitmq` – RabbitMQ AMQP port 5672 and management UI port 15672.
+- `week5-kafka` – Kafka broker port 9092, using KRaft (no ZooKeeper).
+
+Redis is deliberately not included in this Compose file because Week 4 already uses your existing Redis container.
+
+Check containers:
+
+```powershell
+docker ps
+```
+
+RabbitMQ Management UI: http://localhost:15672 (local demo credentials: guest / guest).
+
+Check Kafka topics after Week 5 starts:
+
+```powershell
+docker exec -it week5-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
+```
+
+## 2. Create the Week 5 database
+
+In MySQL:
 
 ```sql
 CREATE DATABASE week5db;
 ```
 
-4. Configure `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`; optional overrides are `REDIS_HOST`, `REDIS_PORT`, `RABBITMQ_HOST`, `RABBITMQ_PORT` and `KAFKA_BOOTSTRAP_SERVERS`.
-5. Run `week_5.Main` in IntelliJ, or from the repository root:
+Set database credentials with `DB_USERNAME` and `DB_PASSWORD` if they differ from the local defaults.
 
-```bash
+## 3. Run the Week 5 application
+
+Reload Maven in IntelliJ, then run `week_5.Main`.
+
+Or from the repository root:
+
+```powershell
 mvn spring-boot:run -Dspring-boot.run.main-class=week_5.Main
 ```
 
-Base URL: `http://localhost:8082`
+Base URL: http://localhost:8082
 
-RabbitMQ Management UI: `http://localhost:15672` (local demo login: guest / guest). Kafka bootstrap server: `localhost:9092`.
+Login and API endpoints follow the Week 4 structure, now under the Week 5 application.
 
-## Verify
+## 4. Verify messaging
 
-Use the same Week 4 API endpoints and JWT flow, but on port 8082.
+1. Login using the existing demo users: `admin / admin123` or `reader / reader123`.
+2. Create an employee. Watch the `employee-events` topic.
+3. Apply for leave. Watch `leave-events` and the RabbitMQ queue.
+4. Approve or reject leave. Watch both broker outputs.
+5. Generate payroll. Watch `payroll-events` and the RabbitMQ queue.
 
-- Create an employee to publish an event to `employee-events`.
-- Apply for leave to publish a Kafka event and RabbitMQ notification.
-- Approve/reject leave to publish the matching event and notification.
-- Generate payroll to publish a Kafka event and RabbitMQ notification.
-- Inspect application logs and the RabbitMQ Management UI.
+Consume Kafka messages:
 
-Read Kafka events from the container:
-
-```bash
+```powershell
 docker exec -it week5-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic employee-events --from-beginning
 docker exec -it week5-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic leave-events --from-beginning
 docker exec -it week5-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic payroll-events --from-beginning
 ```
 
-## Reliability notes
+## Reliability note
 
-- `@TransactionalEventListener(AFTER_COMMIT)` prevents publishing an event for a transaction that rolls back.
-- This is not yet the Transactional Outbox Pattern. If MySQL commits and the broker is unavailable, the event may still be lost. A durable outbox table and retry publisher are the next reliability exercise.
-- Consumers currently demonstrate receipt and logging. Durable idempotency, retries, dead-letter queues and real email delivery are follow-up exercises.
-- Week 4 source files and migration scripts are not modified.
+This demonstrates after-commit publishing, but it is not yet the Transactional Outbox Pattern. If MySQL commits and the broker is unavailable, the event can still be lost. A durable outbox table, retry mechanism, idempotent consumer and dead-letter queue are suitable next steps.
