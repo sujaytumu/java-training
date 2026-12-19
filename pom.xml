@@ -57,6 +57,10 @@
                 <directory>src/main/java/week_5/resources</directory>
                 <targetPath>week_5/resources</targetPath>
             </resource>
+            <resource>
+                <directory>src/main/java/week_11/hr_core/resources</directory>
+                <targetPath>week_11/hr_core/resources</targetPath>
+            </resource>
         </resources>
         <plugins>
             <plugin>
