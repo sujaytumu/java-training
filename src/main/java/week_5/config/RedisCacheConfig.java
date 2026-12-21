@@ -11,7 +11,7 @@ import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSeriali
 import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
-import week_4.dto.ApiDtos.DepartmentResponse;
+import week_5.dto.ApiDtos.DepartmentResponse;
 
 import java.time.Duration;
 import java.util.List;
@@ -70,7 +70,7 @@ public class RedisCacheConfig {
         //rediscachemanager stores dept data/cache exists
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(defaultConfig)
-                //.withCacheConfiguration("departments", departmentConfig)//only dept
+                .withCacheConfiguration("departments", departmentConfig)//only dept
                 .build();
 
 

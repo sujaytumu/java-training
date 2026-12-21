@@ -70,7 +70,7 @@ public class RedisCacheConfig {
         //rediscachemanager stores dept data/cache exists
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(defaultConfig)
-                //.withCacheConfiguration("departments", departmentConfig)//only dept
+                .withCacheConfiguration("departments", departmentConfig)//only dept
                 .build();
 
         
