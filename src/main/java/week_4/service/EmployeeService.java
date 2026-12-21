@@ -38,7 +38,7 @@ public class EmployeeService {
 
     //a)post
     @Transactional//until end, all should happen, else @Tran rollback
-    @CacheEvict(cacheNames = "employees", allEntries = true)
+    @CacheEvict(cacheNames = "employees", allEntries = true)//all emps/depts old cache gone
     public EmployeeResponse create(EmployeeRequest r) {
         //removes duplicates
         String email = r.email().trim().toLowerCase();
@@ -72,6 +72,7 @@ public class EmployeeService {
     @Transactional(readOnly = true)
     //caching only particular id(not ALL emp)
     @Cacheable(cacheNames = "employees", key = "#id")
+    //get is single Long, not list
     public EmployeeResponse get(Long id) {
         //.map(this::map) : emp when there
         return employees.findById(id).map(this::map).orElseThrow(() -> new EntityNotFoundException("Employee not found: " + id));
@@ -79,7 +80,7 @@ public class EmployeeService {
 
     //c)put
     @Transactional
-    @CacheEvict(cacheNames = "employees", key = "#id")
+    @CacheEvict(cacheNames = "employees", key = "#id")//ONLY ONE id old cache deletes
     public EmployeeResponse replace(Long id, EmployeeRequest r) {
         Employee e = employees.findById(id).orElseThrow(() -> new EntityNotFoundException("Employee not found: " + id));
         Department d = departments.findById(r.departmentId()).orElseThrow(() -> new EntityNotFoundException("Department not found"));

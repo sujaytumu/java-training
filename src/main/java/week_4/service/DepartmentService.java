@@ -23,9 +23,10 @@ public class DepartmentService {
         repo = r;
     }
 
-    // CREATE
+    // a)Post
     @Transactional
     @CacheEvict(cacheNames = "departments", allEntries = true)
+    //cacheevcit deletes all old dept cache & keep free
     public DepartmentResponse create(DepartmentRequest r) {
 
         Department d = repo.save(
@@ -35,9 +36,10 @@ public class DepartmentService {
         return new DepartmentResponse(d.getId(), d.getName());
     }
 
-    // READ
+    // b) get
     @Transactional(readOnly = true)
-    //dept caching all emp(not particular id and dept)...so put/delete needs complete array cache deletion
+    //dept caching all emp List (not particular id and dept)...
+    // so put/delete depts needs complete array cache deletion...So handled separate jackson
     @Cacheable(cacheNames = "departments")
     public List<DepartmentResponse> list() {
 
@@ -50,7 +52,7 @@ public class DepartmentService {
                 .toList();
     }
 
-    // UPDATE
+    // c)put/UPDATE
     @Transactional
     @CacheEvict(cacheNames = "departments", allEntries = true)
     public DepartmentResponse update(Long id, DepartmentRequest r) {
@@ -66,7 +68,7 @@ public class DepartmentService {
         return new DepartmentResponse(d.getId(), d.getName());
     }
 
-    // DELETE
+    // d)DELETE
     @Transactional
     @CacheEvict(cacheNames = "departments", allEntries = true)
     public void delete(Long id) {

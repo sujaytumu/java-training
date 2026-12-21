@@ -29,18 +29,21 @@ public class MessagingService {
         this.kafkaTemplate = kafkaTemplate;
         this.objectMapper = objectMapper;
     }
-
+    //a)sending event to kafka
     public void publishKafka(String topic, String key, String eventType,
                              String aggregateType, Long aggregateId, String message) {
         String payload = toJson(new HrEvent(UUID.randomUUID().toString(), eventType,
                 aggregateType, aggregateId, message, Instant.now()));
         afterCommit(() -> {
             try {
-                kafkaTemplate.send(topic, key, payload)
+                //Events for the same employee will normally go to the same partition
+                // preserving their order within that partition.
+                kafkaTemplate.send(topic, key, payload)//spring handles broker commun(sending msg)
                         .whenComplete((result, error) -> {
                             if (error != null) {
                                 log.error("Kafka publish failed: {}", eventType, error);
                             } else {
+                                //success gives topic, partition & offset
                                 log.info("Kafka published {} to {} partition {} offset {}",
                                         eventType, topic,
                                         result.getRecordMetadata().partition(),
@@ -52,12 +55,13 @@ public class MessagingService {
             }
         });
     }
-
+    //b)Sending notifications to Rabbit
     public void sendRabbitNotification(String eventType, String message) {
         String payload = toJson(new HrEvent(UUID.randomUUID().toString(), eventType,
                 "NOTIFICATION", null, message, Instant.now()));
         afterCommit(() -> {
             try {
+                //rabbitMQ---> exchange, routing key, payload
                 rabbitTemplate.convertAndSend(BrokerConfig.EXCHANGE,
                         BrokerConfig.ROUTING_KEY, payload);
                 log.info("RabbitMQ notification published: {}", eventType);

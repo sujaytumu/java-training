@@ -24,7 +24,7 @@ public class AttendanceService {
 
     @Transactional
     public AttendanceResponse record(AttendanceRequest r) {
-        //to mark attendance, it checks emp initially, hten link
+        //to mark attendance, it checks emp initially, then link
         Employee e = employees.findById(r.employeeId()).orElseThrow(() -> new EntityNotFoundException("Employee not found"));
         Attendance a = repo.save(new Attendance(e, r.attendanceDate(), r.status()));
         return map(a);

@@ -1,8 +1,8 @@
 services:
   rabbitmq:
     image: rabbitmq:3-management
-    container_name: week5-rabbitmq
-    hostname: week5-rabbitmq
+    container_name: rabbitmq
+    hostname: rabbitmq
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -14,8 +14,8 @@ services:
 
   kafka:
     image: apache/kafka:3.9.1
-    container_name: week5-kafka
-    hostname: week5-kafka
+    container_name: kafka
+    hostname: kafka
     ports:
       - "9092:9092"
     environment:
