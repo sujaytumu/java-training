@@ -61,6 +61,18 @@
                 <directory>src/main/java/complete_system_design/hr_core/resources</directory>
                 <targetPath>complete_system_design/hr_core/resources</targetPath>
             </resource>
+            <resource>
+                <directory>src/main/java/complete_system_design/notification_service/resources</directory>
+                <targetPath>complete_system_design/notification_service/resources</targetPath>
+            </resource>
+            <resource>
+                <directory>src/main/java/complete_system_design/analytics_service/resources</directory>
+                <targetPath>complete_system_design/analytics_service/resources</targetPath>
+            </resource>
+            <resource>
+                <directory>src/main/java/complete_system_design/payroll_service/resources</directory>
+                <targetPath>complete_system_design/payroll_service/resources</targetPath>
+            </resource>
         </resources>
         <plugins>
             <plugin>

@@ -1,6 +1,7 @@
 
 package complete_system_design.hr_core.service;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,9 @@ import java.time.Duration;
 import java.time.YearMonth;
 import java.util.List;
 
+// CSD Phase 6 (strangler): while app.payroll.local-enabled=true the old in-process payroll keeps working.
+// Set it to false once payroll-service (port 8112) is verified, and this code switches off without being deleted.
+@ConditionalOnProperty(name = "app.payroll.local-enabled", havingValue = "true", matchIfMissing = true)
 @Service
 public class PayrollService {
 

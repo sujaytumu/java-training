@@ -5,6 +5,7 @@ import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -19,6 +20,18 @@ public class BrokerConfig {
     public static final String EXCHANGE = "csd.notifications.exchange";
     public static final String QUEUE = "csd.notifications.queue";
     public static final String ROUTING_KEY = "notification.created";
+
+    // CSD Phase 4: the outbox now publishes here. A TOPIC exchange routes by pattern:
+    // routing key leave.applied matches the binding leave.* ; payroll.generated matches payroll.generated ; # matches everything.
+    // The queues and bindings are declared by notification-service; hr-core only needs the exchange to exist.
+    public static final String HR_EXCHANGE = "csd.hr.exchange";
+
+    @Bean
+    TopicExchange hrExchange() {
+        return new TopicExchange(HR_EXCHANGE, true, false);
+    }
+
+    // Old Week 5 direct exchange + queue below are kept for reference. Nothing is published to them any more.
 
     @Bean
     DirectExchange notificationExchange() {

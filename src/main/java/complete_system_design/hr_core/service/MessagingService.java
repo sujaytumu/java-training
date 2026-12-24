@@ -9,6 +9,7 @@ import complete_system_design.hr_core.messaging.EventEnvelope;
 import complete_system_design.hr_core.model.OutboxEvent.Target;
 
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 
 // CSD Phase 3: same public methods as Week 5 (so EmployeeService, LeaveService and PayrollService barely change),
@@ -44,7 +45,10 @@ public class MessagingService {
 
     public void sendRabbitNotification(String eventType, String message) {
         EventEnvelope event = envelope(eventType, "NOTIFICATION", null, null, message);
-        outbox.add(Target.RABBIT, BrokerConfig.EXCHANGE, BrokerConfig.ROUTING_KEY, event.eventId(), toJson(event));
+        // CSD Phase 4: topic exchange + routing key derived from the event type: LEAVE_APPLIED -> leave.applied
+        // old (Phase 3): outbox.add(Target.RABBIT, BrokerConfig.EXCHANGE, BrokerConfig.ROUTING_KEY, ...)
+        String routingKey = eventType.toLowerCase(Locale.ROOT).replace('_', '.');
+        outbox.add(Target.RABBIT, BrokerConfig.HR_EXCHANGE, routingKey, event.eventId(), toJson(event));
     }
 
     private EventEnvelope envelope(String eventType, String aggregateType, Long aggregateId,

@@ -63,6 +63,14 @@ public class SecurityConfig {
         return registration;
     }
 
+    // CSD Phase 6: same for the internal API key filter.
+    @Bean
+    FilterRegistrationBean<InternalApiKeyFilter> internalKeyFilterRegistration(InternalApiKeyFilter filter) {
+        FilterRegistrationBean<InternalApiKeyFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
     // Prevents Spring Boot from registering JwtFilter twice.
     // JwtFilter will be registered only inside Spring Security.
 //    @Bean
@@ -75,7 +83,7 @@ public class SecurityConfig {
 //    }
 
     @Bean
-    SecurityFilterChain chain(HttpSecurity h, JwtFilter f) throws Exception {
+    SecurityFilterChain chain(HttpSecurity h, JwtFilter f, InternalApiKeyFilter internalKey) throws Exception {
         h.csrf(c -> c.disable())
                 .cors(c -> c.configurationSource(corsSource()))
                 .sessionManagement(s ->
@@ -88,6 +96,8 @@ public class SecurityConfig {
                                 "/actuator/health",
                                 "/h2-console/**"
                         ).permitAll()
+                        // CSD Phase 6: /internal/** is for other services only (X-Internal-Key header).
+                        .requestMatchers("/internal/**").hasRole("INTERNAL")
                         .anyRequest().authenticated()
                 )
                 // 401: no valid authentication.
@@ -99,7 +109,8 @@ public class SecurityConfig {
                                 res.sendError(HttpStatus.FORBIDDEN.value()))
                 )
                 .headers(x -> x.frameOptions(y -> y.sameOrigin()))
-                .addFilterBefore(f, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(f, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(internalKey, UsernamePasswordAuthenticationFilter.class);
 
         return h.build();
     }

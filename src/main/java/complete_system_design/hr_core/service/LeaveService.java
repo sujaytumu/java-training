@@ -82,4 +82,23 @@ public class LeaveService {
                 leave.getReason(), leave.getLeaveType(), leave.getStatus(),
                 leave.getAppliedAt(), leave.getApprovedBy(), leave.getDecisionAt());
     }
+
+    // CSD Phase 6: counts the approved UNPAID leave days that fall inside one month.
+    // Same logic as PayrollService.generate (clip each leave to the month, count each date once).
+    // payroll-service asks for this number over REST, because it cannot read hr-core's tables.
+    @Transactional(readOnly = true)
+    public int countUnpaidDays(Long employeeId, java.time.YearMonth period) {
+        List<LeaveRequest> unpaid =
+                leaves.findByEmployeeIdAndStatusAndLeaveTypeAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+                        employeeId, LeaveStatus.APPROVED, LeaveRequest.LeaveType.UNPAID,
+                        period.atEndOfMonth(), period.atDay(1));
+
+        java.util.Set<LocalDate> dates = new java.util.HashSet<>();
+        for (LeaveRequest leave : unpaid) {
+            LocalDate start = leave.getStartDate().isBefore(period.atDay(1)) ? period.atDay(1) : leave.getStartDate();
+            LocalDate end = leave.getEndDate().isAfter(period.atEndOfMonth()) ? period.atEndOfMonth() : leave.getEndDate();
+            start.datesUntil(end.plusDays(1)).forEach(dates::add);
+        }
+        return dates.size();
+    }
 }

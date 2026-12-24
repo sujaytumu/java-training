@@ -1,5 +1,6 @@
 package complete_system_design.hr_core.controller;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import complete_system_design.hr_core.dto.PayrollDtos.PayrollResponse;
@@ -7,6 +8,9 @@ import complete_system_design.hr_core.service.PayrollService;
 
 import java.util.List;
 
+// CSD Phase 6 (strangler): while app.payroll.local-enabled=true the old in-process payroll keeps working.
+// Set it to false once payroll-service (port 8112) is verified, and this code switches off without being deleted.
+@ConditionalOnProperty(name = "app.payroll.local-enabled", havingValue = "true", matchIfMissing = true)
 @RestController
 @RequestMapping("/api/v1/payroll")
 @PreAuthorize("hasRole('ADMIN')")
