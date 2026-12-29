@@ -1,8 +1,8 @@
-package week_5.dto;
+package week_6.dto;
 
 //all annotation constraints(dec,+ve,notnull
 import jakarta.validation.constraints.*;
-import week_5.model.Attendance.Status;
+import week_6.model.Attendance.Status;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

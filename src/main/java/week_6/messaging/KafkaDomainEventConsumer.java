@@ -1,4 +1,4 @@
-package week_5.messaging;
+package week_6.messaging;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,7 +10,7 @@ public class KafkaDomainEventConsumer {
     private static final Logger log = LoggerFactory.getLogger(KafkaDomainEventConsumer.class);
 
     @KafkaListener(topics = {"employee-events", "leave-events", "payroll-events"},
-            groupId = "week5-hr-analytics")
+            groupId = "week6-hr-analytics")
     public void consume(String eventJson) {
         log.info("KAFKA EVENT RECEIVED: {}", eventJson);
     }

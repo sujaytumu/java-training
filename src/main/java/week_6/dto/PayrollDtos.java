@@ -1,4 +1,4 @@
-package week_5.dto;
+package week_6.dto;
 
 import java.math.BigDecimal;
 import java.time.Instant;

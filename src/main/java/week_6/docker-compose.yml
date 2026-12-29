@@ -1,8 +1,8 @@
 services:
   rabbitmq:
     image: rabbitmq:3-management
-    container_name: rabbitmq
-    hostname: rabbitmq
+    container_name: week6-rabbitmq
+    hostname: week6-rabbitmq
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -10,12 +10,12 @@ services:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
     volumes:
-      - week5-rabbitmq-data:/var/lib/rabbitmq
+      - week6-rabbitmq-data:/var/lib/rabbitmq
 
   kafka:
     image: apache/kafka:3.9.1
-    container_name: kafka
-    hostname: kafka
+    container_name: week6-kafka
+    hostname: week6-kafka
     ports:
       - "9092:9092"
     environment:
@@ -34,8 +34,8 @@ services:
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_NUM_PARTITIONS: 3
     volumes:
-      - week5-kafka-data:/var/lib/kafka/data
+      - week6-kafka-data:/var/lib/kafka/data
 
 volumes:
-  week5-rabbitmq-data:
-  week5-kafka-data:
+  week6-rabbitmq-data:
+  week6-kafka-data:

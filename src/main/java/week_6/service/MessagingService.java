@@ -1,4 +1,4 @@
-package week_5.service;
+package week_6.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -9,7 +9,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import week_5.config.BrokerConfig;
+import week_6.config.BrokerConfig;
 
 import java.time.Instant;
 import java.util.UUID;

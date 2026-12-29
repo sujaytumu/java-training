@@ -1,5 +1,5 @@
 
-package week_5.security;
+package week_6.security;
 
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;

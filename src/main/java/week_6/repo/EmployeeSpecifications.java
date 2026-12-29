@@ -1,7 +1,7 @@
-package week_5.repo;
+package week_6.repo;
 
 import org.springframework.data.jpa.domain.Specification;
-import week_5.model.Employee;
+import week_6.model.Employee;
 
 public final class EmployeeSpecifications {
     private EmployeeSpecifications() {

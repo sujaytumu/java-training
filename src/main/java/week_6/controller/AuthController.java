@@ -1,4 +1,4 @@
-package week_5.controller;
+package week_6.controller;
 
 import jakarta.validation.Valid;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -7,9 +7,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import week_5.dto.ApiDtos.LoginRequest;
-import week_5.dto.ApiDtos.TokenResponse;
-import week_5.security.JwtService;
+import week_6.dto.ApiDtos.LoginRequest;
+import week_6.dto.ApiDtos.TokenResponse;
+import week_6.security.JwtService;
 
 @RestController
 @RequestMapping("/api/v1/auth")

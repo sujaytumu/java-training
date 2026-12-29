@@ -1,12 +1,12 @@
-package week_5.controller;
+package week_6.controller;
 
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import week_5.dto.LeaveDtos.LeaveApplicationRequest;
-import week_5.dto.LeaveDtos.LeaveResponse;
-import week_5.service.LeaveService;
+import week_6.dto.LeaveDtos.LeaveApplicationRequest;
+import week_6.dto.LeaveDtos.LeaveResponse;
+import week_6.service.LeaveService;
 
 import java.security.Principal;
 import java.util.List;

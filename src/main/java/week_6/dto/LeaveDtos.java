@@ -1,11 +1,11 @@
-package week_5.dto;
+package week_6.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
-import week_5.model.LeaveRequest.LeaveStatus;
-import week_5.model.LeaveRequest.LeaveType;
+import week_6.model.LeaveRequest.LeaveStatus;
+import week_6.model.LeaveRequest.LeaveType;
 
 import java.time.Instant;
 import java.time.LocalDate;

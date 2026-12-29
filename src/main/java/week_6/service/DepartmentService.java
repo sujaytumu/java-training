@@ -1,5 +1,5 @@
 
-package week_5.service;
+package week_6.service;
 
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -7,10 +7,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import week_5.dto.ApiDtos.DepartmentRequest;
-import week_5.dto.ApiDtos.DepartmentResponse;
-import week_5.model.Department;
-import week_5.repo.DepartmentRepository;
+import week_6.dto.ApiDtos.DepartmentRequest;
+import week_6.dto.ApiDtos.DepartmentResponse;
+import week_6.model.Department;
+import week_6.repo.DepartmentRepository;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package week_5.controller;
+package week_6.controller;
 
 //req validn
 import jakarta.validation.Valid;
@@ -7,9 +7,9 @@ import org.springframework.http.ResponseEntity;
 //preauth restricts access
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import week_5.dto.ApiDtos.EmployeeRequest;
-import week_5.dto.ApiDtos.EmployeeResponse;
-import week_5.service.EmployeeService;
+import week_6.dto.ApiDtos.EmployeeRequest;
+import week_6.dto.ApiDtos.EmployeeResponse;
+import week_6.service.EmployeeService;
 
 import java.net.URI;
 

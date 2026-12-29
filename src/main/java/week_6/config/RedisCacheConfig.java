@@ -1,4 +1,4 @@
-package week_5.config;
+package week_6.config;
 
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -11,7 +11,7 @@ import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSeriali
 import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
-import week_5.dto.ApiDtos.DepartmentResponse;
+import week_6.dto.ApiDtos.DepartmentResponse;
 
 import java.time.Duration;
 import java.util.List;

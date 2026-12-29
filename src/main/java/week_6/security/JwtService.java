@@ -1,4 +1,4 @@
-package week_5.security;
+package week_6.security;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;

@@ -1,9 +1,9 @@
-package week_5.controller;
+package week_6.controller;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import week_5.dto.PayrollDtos.PayrollResponse;
-import week_5.service.PayrollService;
+import week_6.dto.PayrollDtos.PayrollResponse;
+import week_6.service.PayrollService;
 
 import java.util.List;
 

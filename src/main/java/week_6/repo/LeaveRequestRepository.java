@@ -1,9 +1,9 @@
-package week_5.repo;
+package week_6.repo;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import week_5.model.LeaveRequest;
-import week_5.model.LeaveRequest.LeaveStatus;
-import week_5.model.LeaveRequest.LeaveType;
+import week_6.model.LeaveRequest;
+import week_6.model.LeaveRequest.LeaveStatus;
+import week_6.model.LeaveRequest.LeaveType;
 
 import java.time.LocalDate;
 import java.util.List;

@@ -1,5 +1,5 @@
 
-package week_5.model;
+package week_6.model;
 
 import jakarta.persistence.*;
 

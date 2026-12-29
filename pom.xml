@@ -57,6 +57,10 @@
                 <directory>src/main/java/week_5/resources</directory>
                 <targetPath>week_5/resources</targetPath>
             </resource>
+            <resource>
+                <directory>src/main/java/week_6/resources</directory>
+                <targetPath>week_6/resources</targetPath>
+            </resource>
         </resources>
         <plugins>
             <plugin>
@@ -65,8 +69,6 @@
                 <version>3.13.0</version>
                 <configuration>
                     <release>21</release>
-                    <!-- Week 6 contains an exact Week 5 source mirror for comparison; its runnable copy is built by the Week 6 module. Exclude the mirror to avoid duplicate week_5 package classes. -->
-                    <excludes><exclude>week_6/**/*.java</exclude></excludes>
                 </configuration>
             </plugin>
             <plugin>

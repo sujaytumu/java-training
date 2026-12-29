@@ -33,16 +33,16 @@
 
 
 
-package week_5.controller;
+package week_6.controller;
 
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import week_5.dto.ApiDtos.AttendanceRequest;
-import week_5.dto.ApiDtos.AttendanceResponse;
-import week_5.service.AttendanceService;
+import week_6.dto.ApiDtos.AttendanceRequest;
+import week_6.dto.ApiDtos.AttendanceResponse;
+import week_6.service.AttendanceService;
 
 import java.util.List;
 

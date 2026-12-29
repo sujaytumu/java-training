@@ -1,126 +1,90 @@
-# Week 5 – Employee & HR Management with Redis, RabbitMQ and Kafka
+# Week 6 — Employee & HR Management (Week 5 carry-forward) + Microservices
 
-Week 5 is a full, separately runnable copy of the Week 4 HR backend. Controllers, DTOs, entities, repositories, security, exception handling, audit logging, payroll and Redis caching are copied into the `week_5` package. Week 5 then adds messaging directly in its service layer.
+Week 6 starts with the complete Week 5 HR application copied into this folder. The package is renamed from `week_5` to `week_6` throughout the Java source, including imports and references between config, controller, DTO, model, repository, security and service classes. The business behaviour is intentionally retained.
 
-- Week 4 remains unchanged.
-- No AOP is used in Week 5.
-- Week 5 runs on port 8082 and uses database `week5db`.
-- Redis is reused from the existing Redis Docker container on port 6379. Week 5 cache keys use the `week5::` prefix to avoid colliding with Week 4.
-- RabbitMQ and Kafka are started by the included Docker Compose file.
+## Week 6 HR application
 
-## Architecture
+- Java package: `week_6`
+- Main class: `week_6.Main`
+- Port: `8083` (Week 5 remains on `8082`)
+- MySQL database: `week6db` (Week 5 remains on `week5db`)
+- Flyway migration location: `classpath:week_6/resources/db/migration/mysql`
+- Kafka consumer group: `week6-hr-analytics`
+- RabbitMQ exchange and queue: `week6.notifications.exchange` and `week6.notifications.queue`
+- Redis cache keys use the `week6::` prefix (set in the Week 6 copy of Redis cache configuration).
 
-```text
-Postman
-   |
-Week 5 Controller
-   |
-Week 5 Service
-   |----------------------|
-   |                      |
-MySQL + Redis        MessagingService
-                          |
-                 after successful commit
-                     /          \
-                    /            \
-                Kafka          RabbitMQ
-             domain events    notifications
-                  |                |
-             Kafka consumer   Rabbit consumer
-```
+The Week 6 root-level source files are a separate copy, not imports of Week 5 classes. This means Week 5 and Week 6 can be edited independently.
 
-The service classes call `MessagingService` directly. `TransactionSynchronizationManager` registers broker publishing for the transaction's `afterCommit` callback, so a rolled-back database operation does not publish a success event. This is explicit service-layer integration, not AOP.
-
-## Kafka topics
-
-| Topic | Published operations |
-|---|---|
-| `employee-events` | Employee created, updated and deleted |
-| `leave-events` | Leave applied, approved and rejected |
-| `payroll-events` | Payroll generated |
-
-The key is the aggregate type and ID (for example `EMPLOYEE:12`). Events for the same aggregate therefore map to the same partition. Each local topic has three partitions and one replica.
-
-## RabbitMQ
-
-Leave application, leave approval/rejection and payroll generation publish notification messages through a durable direct exchange and durable queue:
-
-- Exchange: `week5.notifications.exchange`
-- Queue: `week5.notifications.queue`
-- Routing key: `notification.created`
-
-The listener currently logs received notification JSON. It is a working consumer demonstration; actual email delivery is not configured.
-
-## 1. Start the broker containers
-
-You do not need to install Kafka or RabbitMQ separately. You only need Docker Desktop running.
-
-From the repository root in PowerShell:
-
-```powershell
-docker compose -f src/main/java/week_5/docker-compose.yml up -d
-```
-
-This creates:
-- `week5-rabbitmq` – RabbitMQ AMQP port 5672 and management UI port 15672.
-- `week5-kafka` – Kafka broker port 9092, using KRaft (no ZooKeeper).
-
-Redis is deliberately not included in this Compose file because Week 4 already uses your existing Redis container.
-
-Check containers:
-
-```powershell
-docker ps
-```
-
-RabbitMQ Management UI: http://localhost:15672 (local demo credentials: guest / guest).
-
-Check Kafka topics after Week 5 starts:
-
-```powershell
-docker exec -it week5-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
-```
-
-## 2. Create the Week 5 database
+## 1. Create the Week 6 database
 
 In MySQL:
 
 ```sql
-CREATE DATABASE week5db;
+CREATE DATABASE week6db;
 ```
 
-Set database credentials with `DB_USERNAME` and `DB_PASSWORD` if they differ from the local defaults.
+The default local credentials are `root/root`. Override with `DB_USERNAME` and `DB_PASSWORD` if needed.
 
-## 3. Run the Week 5 application
+## 2. Start Week 6 brokers
 
-Reload Maven in IntelliJ, then run `week_5.Main`.
-
-Or from the repository root:
+From the repository root:
 
 ```powershell
-mvn spring-boot:run -Dspring-boot.run.main-class=week_5.Main
+docker compose -f src/main/java/week_6/docker-compose.yml up -d
 ```
 
-Base URL: http://localhost:8082
+Week 6 uses dedicated container and volume names (`week6-rabbitmq`, `week6-kafka`, `week6-rabbitmq-data`, `week6-kafka-data`). It uses the same local broker ports as Week 5, so stop Week 5's RabbitMQ/Kafka containers before starting these if they are already running.
 
-Login and API endpoints follow the Week 4 structure, now under the Week 5 application.
+RabbitMQ Management UI: http://localhost:15672 (local demo credentials: guest / guest).
 
-## 4. Verify messaging
+## 3. Run the Week 6 HR application
 
-1. Login using the existing demo users: `admin / admin123` or `reader / reader123`.
-2. Create an employee. Watch the `employee-events` topic.
-3. Apply for leave. Watch `leave-events` and the RabbitMQ queue.
-4. Approve or reject leave. Watch both broker outputs.
-5. Generate payroll. Watch `payroll-events` and the RabbitMQ queue.
-
-Consume Kafka messages:
+From the repository root:
 
 ```powershell
-docker exec -it week5-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic employee-events --from-beginning
-docker exec -it week5-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic leave-events --from-beginning
-docker exec -it week5-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic payroll-events --from-beginning
+mvn spring-boot:run "-Dspring-boot.run.main-class=week_6.Main"
 ```
 
-## Reliability note
+Base URL: http://localhost:8083
 
-This demonstrates after-commit publishing, but it is not yet the Transactional Outbox Pattern. If MySQL commits and the broker is unavailable, the event can still be lost. A durable outbox table, retry mechanism, idempotent consumer and dead-letter queue are suitable next steps.
+Login: `admin / admin123` or `reader / reader123`.
+
+Swagger UI: http://localhost:8083/swagger-ui.html
+
+## 4. Verify the carried-forward features
+
+- Employee CRUD, filtering, sorting and pagination.
+- Department CRUD and Redis caching.
+- Attendance CRUD.
+- JWT login and role-based access.
+- Audit logging.
+- Leave application, approval and rejection.
+- Payroll generation with unpaid-leave deductions.
+- Kafka employee, leave and payroll domain events.
+- RabbitMQ leave and payroll notification messages.
+- Flyway-managed MySQL schema.
+
+Kafka topics remain `employee-events`, `leave-events`, and `payroll-events`; the Week 6 consumer group is separate from Week 5.
+
+## 5. Week 6 microservices additions
+
+The separate Maven multi-module project in this folder adds:
+
+- `discovery-server/` — Eureka registry on port 8761.
+- `api-gateway/` — API Gateway on port 8080.
+- `employee-service/` — Employee service on port 8081 with its own H2 database.
+- `department-service/` — Department service on port 8082 (a second instance can run on 8084), with its own H2 database.
+- `hr-management-core/` — an additional isolated Week 5 baseline module retained as a reference.
+- `pom.xml` — Week 6 multi-module Maven aggregator.
+
+Build the Week 6 microservice modules:
+
+```powershell
+mvn -f src/main/java/week_6/pom.xml clean verify
+```
+
+These modules demonstrate Eureka discovery, Gateway routing, client-side load balancing, service-to-service calls, Resilience4j fallback and correlation-ID propagation. The Employee/Department service modules are the first architecture demonstrations; they are not yet a complete decomposition of all HR domains.
+
+## Important separation
+
+Week 5's Java packages, configuration, database, cache namespace, messaging group and broker exchange/queue remain unchanged. Week 6's direct HR application is the independently renamed copy under the `week_6` package. The nested `hr-management-core` module remains a separate reference baseline with its original `week_5` package.

@@ -1,4 +1,4 @@
-package week_5.exception;
+package week_6.exception;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,14 +1,14 @@
-package week_5.service;
+package week_6.service;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import week_5.dto.ApiDtos.AttendanceRequest;
-import week_5.dto.ApiDtos.AttendanceResponse;
-import week_5.model.Attendance;
-import week_5.model.Employee;
-import week_5.repo.AttendanceRepository;
-import week_5.repo.EmployeeRepository;
+import week_6.dto.ApiDtos.AttendanceRequest;
+import week_6.dto.ApiDtos.AttendanceResponse;
+import week_6.model.Attendance;
+import week_6.model.Employee;
+import week_6.repo.AttendanceRepository;
+import week_6.repo.EmployeeRepository;
 
 import java.util.List;
 

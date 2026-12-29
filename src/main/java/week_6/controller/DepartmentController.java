@@ -1,13 +1,13 @@
 
-package week_5.controller;
+package week_6.controller;
 
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import week_5.dto.ApiDtos.DepartmentRequest;
-import week_5.dto.ApiDtos.DepartmentResponse;
-import week_5.service.DepartmentService;
+import week_6.dto.ApiDtos.DepartmentRequest;
+import week_6.dto.ApiDtos.DepartmentResponse;
+import week_6.service.DepartmentService;
 
 import java.net.URI;
 import java.util.List;

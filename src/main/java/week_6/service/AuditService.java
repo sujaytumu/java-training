@@ -1,12 +1,12 @@
-package week_5.service;
+package week_6.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import week_5.model.AuditLog;
-import week_5.repo.AuditLogRepository;
+import week_6.model.AuditLog;
+import week_6.repo.AuditLogRepository;
 
 @Service
 public class AuditService {

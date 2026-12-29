@@ -1,9 +1,9 @@
-package week_5.controller;
+package week_6.controller;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import week_5.model.AuditLog;
-import week_5.repo.AuditLogRepository;
+import week_6.model.AuditLog;
+import week_6.repo.AuditLogRepository;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package week_5;
+package week_6;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -23,7 +23,7 @@ public class Main {
             }
         }
         String[] configuredArgs = java.util.Arrays.copyOf(args, args.length + 1);
-        configuredArgs[args.length] = "--spring.config.location=classpath:/week_5/resources/";
+        configuredArgs[args.length] = "--spring.config.location=classpath:/week_6/resources/";
         return configuredArgs;
     }
 }

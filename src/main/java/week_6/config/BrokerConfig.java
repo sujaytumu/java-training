@@ -1,4 +1,4 @@
-package week_5.config;
+package week_6.config;
 
 import org.apache.kafka.clients.admin.NewTopic;
 import org.springframework.amqp.core.Binding;
@@ -20,9 +20,9 @@ import org.springframework.kafka.config.TopicBuilder;
 @EnableKafka
 public class BrokerConfig {
     //Durable == exchange survives a RabbitMQ restart(durable=true, exchnage defn not deletes after restart
-    public static final String EXCHANGE = "week5.notifications.exchange";
+    public static final String EXCHANGE = "week6.notifications.exchange";
 
-    public static final String QUEUE = "week5.notifications.queue";
+    public static final String QUEUE = "week6.notifications.queue";
     public static final String ROUTING_KEY = "notification.created";
 
     @Bean
