@@ -1,6 +1,6 @@
 # Week 6 — Microservices Control Plane & HR Services
 
-Week 6 is a **standalone Maven multi-module project** at repository root. It sits beside the existing `src` project so the root Maven build cannot accidentally compile Week 6 classes or require Week 6 dependencies. Weeks 1–5 and the root pom.xml remain untouched. The complete Week 5 HR application is copied into `hr-management-core/` as the Week 6 business-function baseline; its Week 6 copy uses port 8091 and database `week6db`.
+Week 6 is a **standalone Maven multi-module project** under `src/main/java/week_6/`, alongside the existing `week_3`, `week_4`, and `week_5` folders. The root `pom.xml` and all previous week folders remain untouched. The complete Week 5 HR application is copied into `hr-management-core/` as the Week 6 business-function baseline; its Week 6 copy uses port 8091 and database `week6db`.
 
 ## Architecture
 
@@ -31,8 +31,8 @@ Employee and Department own separate databases. Employee stores only a `departme
 Build it directly:
 
 ```powershell
-mvn -f week_6/hr-management-core/pom.xml clean verify
-mvn -f week_6/hr-management-core/pom.xml spring-boot:run
+mvn -f src/main/java/week_6/hr-management-core/pom.xml clean verify
+mvn -f src/main/java/week_6/hr-management-core/pom.xml spring-boot:run
 ```
 
 It uses port 8091 and `week6db`, so it can run beside the original Week 5 app. This is the complete Week 5 app carried forward; the smaller Employee/Department service modules below are the first microservice architecture demonstrations, not yet a full extraction of every HR domain.
@@ -54,7 +54,7 @@ Java 21 · Spring Boot 3.5.15 · Spring Cloud 2025.0.3 · Eureka · Spring Cloud
 ## IntelliJ setup
 
 1. Keep the repository root open as usual.
-2. Open `week_6/pom.xml` and select **Add as Maven Project** (or open it in a separate IntelliJ window).
+2. Open `src/main/java/week_6/pom.xml` and select **Add as Maven Project** (or open it in a separate IntelliJ window).
 3. Set JDK 21.
 4. Do not modify the root pom.xml. Week 6 owns its dependency versions and build.
 
@@ -63,7 +63,7 @@ Java 21 · Spring Boot 3.5.15 · Spring Cloud 2025.0.3 · Eureka · Spring Cloud
 Run from repository root:
 
 ```powershell
-mvn -f week_6/pom.xml clean verify
+mvn -f src/main/java/week_6/pom.xml clean verify
 ```
 
 ## Start services
@@ -73,25 +73,25 @@ Run each command in a separate terminal from repository root.
 **Terminal 1 — Eureka**
 
 ```powershell
-mvn -f week_6/pom.xml -pl discovery-server spring-boot:run
+mvn -f src/main/java/week_6/pom.xml -pl discovery-server spring-boot:run
 ```
 
 **Terminal 2 — Department Service**
 
 ```powershell
-mvn -f week_6/pom.xml -pl department-service spring-boot:run
+mvn -f src/main/java/week_6/pom.xml -pl department-service spring-boot:run
 ```
 
 **Terminal 3 — Employee Service**
 
 ```powershell
-mvn -f week_6/pom.xml -pl employee-service spring-boot:run
+mvn -f src/main/java/week_6/pom.xml -pl employee-service spring-boot:run
 ```
 
 **Terminal 4 — API Gateway**
 
 ```powershell
-mvn -f week_6/pom.xml -pl api-gateway spring-boot:run
+mvn -f src/main/java/week_6/pom.xml -pl api-gateway spring-boot:run
 ```
 
 Eureka dashboard: http://localhost:8761
@@ -102,7 +102,7 @@ Open another terminal:
 
 ```powershell
 $env:SERVER_PORT="8084"
-mvn -f week_6/pom.xml -pl department-service spring-boot:run
+mvn -f src/main/java/week_6/pom.xml -pl department-service spring-boot:run
 ```
 
 Both instances seed the same demo departments in their own in-memory databases. Wait until both appear in Eureka.
