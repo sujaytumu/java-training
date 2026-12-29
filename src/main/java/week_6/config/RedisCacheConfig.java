@@ -48,6 +48,7 @@ public class RedisCacheConfig {
         RedisCacheConfiguration defaultConfig =
                 RedisCacheConfiguration.defaultCacheConfig()
                         .entryTtl(Duration.ofMinutes(5))
+                        .computePrefixWith(cacheName -> "week6::" + cacheName + "::")
                         .serializeKeysWith(
                                 RedisSerializationContext.SerializationPair
                                         .fromSerializer(new StringRedisSerializer())
