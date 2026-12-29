@@ -55,15 +55,15 @@ public class MessagingService {
             }
         });
     }
-    //b)Sending notifications to Rabbit
+    //b)Sending Msg notifications to Rabbit
     public void sendRabbitNotification(String eventType, String message) {
         String payload = toJson(new HrEvent(UUID.randomUUID().toString(), eventType,
                 "NOTIFICATION", null, message, Instant.now()));
         afterCommit(() -> {
             try {
                 //rabbitMQ---> exchange, routing key, payload
-                rabbitTemplate.convertAndSend(BrokerConfig.EXCHANGE,
-                        BrokerConfig.ROUTING_KEY, payload);
+                rabbitTemplate.convertAndSend(BrokerConfig.EXCHANGE, BrokerConfig.ROUTING_KEY, payload);
+                //rabbitTemplate.convertAndSend(BrokerConfig.EXCHANGE, "notification.approved", payload);
                 log.info("RabbitMQ notification published: {}", eventType);
             } catch (RuntimeException ex) {
                 log.error("RabbitMQ publish failed: {}", eventType, ex);

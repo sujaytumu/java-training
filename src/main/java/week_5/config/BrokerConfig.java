@@ -26,11 +26,11 @@ public class BrokerConfig {
     public static final String ROUTING_KEY = "notification.created";
 
     @Bean
-    //Direct Exchange routes msgs by matching msgs routing key exactly with the queue's binding key.
+    //Direct Exchange: routes msgs by matching msgs routing key exactly with the queue's binding key.
     DirectExchange notificationExchange() {
         return new DirectExchange(EXCHANGE, true, false);
     }
-    //Durable == exchange survives a RabbitMQ restart(durable=true, exchnage defn not deletes after restart
+    //Durable True== exchange survives a RabbitMQ restart(durable=true, exchnage defn not deletes after restart
     //RabbitMQ =false does not automatically delete the exchange in that situation.
     @Bean
     Queue notificationQueue() {
@@ -58,4 +58,5 @@ public class BrokerConfig {
     NewTopic payrollEventsTopic(@Value("${app.messaging.kafka.payroll-topic:payroll-events}") String name) {
         return TopicBuilder.name(name).partitions(3).replicas(1).build();
     }
+
 }
