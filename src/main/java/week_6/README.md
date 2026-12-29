@@ -1,225 +1,126 @@
-# Week 6 — Microservices Control Plane & HR Services
+# Week 5 – Employee & HR Management with Redis, RabbitMQ and Kafka
 
-Week 6 is a **standalone Maven multi-module project** under `src/main/java/week_6/`, alongside the existing `week_3`, `week_4`, and `week_5` folders. The root `pom.xml` and all previous week folders remain untouched. The complete Week 5 HR application is copied into `hr-management-core/` as the Week 6 business-function baseline; its Week 6 copy uses port 8091 and database `week6db`.
+Week 5 is a full, separately runnable copy of the Week 4 HR backend. Controllers, DTOs, entities, repositories, security, exception handling, audit logging, payroll and Redis caching are copied into the `week_5` package. Week 5 then adds messaging directly in its service layer.
+
+- Week 4 remains unchanged.
+- No AOP is used in Week 5.
+- Week 5 runs on port 8082 and uses database `week5db`.
+- Redis is reused from the existing Redis Docker container on port 6379. Week 5 cache keys use the `week5::` prefix to avoid colliding with Week 4.
+- RabbitMQ and Kafka are started by the included Docker Compose file.
 
 ## Architecture
 
 ```text
-                         Eureka Registry :8761
-                         (service discovery)
-                                  ^
-                                  | registration + heartbeat
-                                  |
-Postman -> API Gateway :8080 -----+----------------------+
-             |                    |                      |
-             | lb://employee      | lb://department      |
-             v                    v                      v
-       Employee Service :8081   Department :8082       Department :8084
-             |                    ^                      ^
-             | Load-balanced      |                      |
-             | RestClient         +----------------------+
-             |
-        Employee H2 DB                       Department H2 DB (per instance)
+Postman
+   |
+Week 5 Controller
+   |
+Week 5 Service
+   |----------------------|
+   |                      |
+MySQL + Redis        MessagingService
+                          |
+                 after successful commit
+                     /          \
+                    /            \
+                Kafka          RabbitMQ
+             domain events    notifications
+                  |                |
+             Kafka consumer   Rabbit consumer
 ```
 
-Employee and Department own separate databases. Employee stores only a `departmentId`; it never creates a cross-service JPA relationship or foreign key.
+The service classes call `MessagingService` directly. `TransactionSynchronizationManager` registers broker publishing for the transaction's `afterCommit` callback, so a rolled-back database operation does not publish a success event. This is explicit service-layer integration, not AOP.
 
-## Complete Week 5 carry-forward
+## Kafka topics
 
-`hr-management-core/` contains all 46 tracked Week 5 files: the full HR API (Employee, Department, Attendance, Leave and Payroll), JWT/security, Redis, Kafka, RabbitMQ, audit, Flyway migrations, and broker Compose configuration. The original Week 5 directory is unchanged. The copied app retains its `week_5` Java package and is independently buildable.
+| Topic | Published operations |
+|---|---|
+| `employee-events` | Employee created, updated and deleted |
+| `leave-events` | Leave applied, approved and rejected |
+| `payroll-events` | Payroll generated |
 
-Build it directly:
+The key is the aggregate type and ID (for example `EMPLOYEE:12`). Events for the same aggregate therefore map to the same partition. Each local topic has three partitions and one replica.
+
+## RabbitMQ
+
+Leave application, leave approval/rejection and payroll generation publish notification messages through a durable direct exchange and durable queue:
+
+- Exchange: `week5.notifications.exchange`
+- Queue: `week5.notifications.queue`
+- Routing key: `notification.created`
+
+The listener currently logs received notification JSON. It is a working consumer demonstration; actual email delivery is not configured.
+
+## 1. Start the broker containers
+
+You do not need to install Kafka or RabbitMQ separately. You only need Docker Desktop running.
+
+From the repository root in PowerShell:
 
 ```powershell
-mvn -f src/main/java/week_6/hr-management-core/pom.xml clean verify
-mvn -f src/main/java/week_6/hr-management-core/pom.xml spring-boot:run
+docker compose -f src/main/java/week_5/docker-compose.yml up -d
 ```
 
-It uses port 8091 and `week6db`, so it can run beside the original Week 5 app. This is the complete Week 5 app carried forward; the smaller Employee/Department service modules below are the first microservice architecture demonstrations, not yet a full extraction of every HR domain.
+This creates:
+- `week5-rabbitmq` – RabbitMQ AMQP port 5672 and management UI port 15672.
+- `week5-kafka` – Kafka broker port 9092, using KRaft (no ZooKeeper).
 
-## Stack
+Redis is deliberately not included in this Compose file because Week 4 already uses your existing Redis container.
 
-Java 21 · Spring Boot 3.5.15 · Spring Cloud 2025.0.3 · Eureka · Spring Cloud Gateway · Spring Cloud LoadBalancer · Resilience4j · JDBC · H2 · Actuator.
-
-## Ports
-
-| Service | Port |
-|---|---:|
-| Eureka Discovery Server | 8761 |
-| API Gateway | 8080 |
-| Employee Service | 8081 |
-| Department Service instance 1 | 8082 |
-| Department Service instance 2 | 8084 |
-
-## IntelliJ setup
-
-1. Keep the repository root open as usual.
-2. Open `src/main/java/week_6/pom.xml` and select **Add as Maven Project** (or open it in a separate IntelliJ window).
-3. Set JDK 21.
-4. Do not modify the root pom.xml. Week 6 owns its dependency versions and build.
-
-## Build
-
-Run from repository root:
+Check containers:
 
 ```powershell
-mvn -f src/main/java/week_6/pom.xml clean verify
+docker ps
 ```
 
-## Start services
+RabbitMQ Management UI: http://localhost:15672 (local demo credentials: guest / guest).
 
-Run each command in a separate terminal from repository root.
-
-**Terminal 1 — Eureka**
+Check Kafka topics after Week 5 starts:
 
 ```powershell
-mvn -f src/main/java/week_6/pom.xml -pl discovery-server spring-boot:run
+docker exec -it week5-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
 ```
 
-**Terminal 2 — Department Service**
+## 2. Create the Week 5 database
+
+In MySQL:
+
+```sql
+CREATE DATABASE week5db;
+```
+
+Set database credentials with `DB_USERNAME` and `DB_PASSWORD` if they differ from the local defaults.
+
+## 3. Run the Week 5 application
+
+Reload Maven in IntelliJ, then run `week_5.Main`.
+
+Or from the repository root:
 
 ```powershell
-mvn -f src/main/java/week_6/pom.xml -pl department-service spring-boot:run
+mvn spring-boot:run -Dspring-boot.run.main-class=week_5.Main
 ```
 
-**Terminal 3 — Employee Service**
+Base URL: http://localhost:8082
+
+Login and API endpoints follow the Week 4 structure, now under the Week 5 application.
+
+## 4. Verify messaging
+
+1. Login using the existing demo users: `admin / admin123` or `reader / reader123`.
+2. Create an employee. Watch the `employee-events` topic.
+3. Apply for leave. Watch `leave-events` and the RabbitMQ queue.
+4. Approve or reject leave. Watch both broker outputs.
+5. Generate payroll. Watch `payroll-events` and the RabbitMQ queue.
+
+Consume Kafka messages:
 
 ```powershell
-mvn -f src/main/java/week_6/pom.xml -pl employee-service spring-boot:run
+docker exec -it week5-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic employee-events --from-beginning
+docker exec -it week5-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic leave-events --from-beginning
+docker exec -it week5-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic payroll-events --from-beginning
 ```
 
-**Terminal 4 — API Gateway**
+## Reliability note
 
-```powershell
-mvn -f src/main/java/week_6/pom.xml -pl api-gateway spring-boot:run
-```
-
-Eureka dashboard: http://localhost:8761
-
-### Start a second Department Service instance
-
-Open another terminal:
-
-```powershell
-$env:SERVER_PORT="8084"
-mvn -f src/main/java/week_6/pom.xml -pl department-service spring-boot:run
-```
-
-Both instances seed the same demo departments in their own in-memory databases. Wait until both appear in Eureka.
-
-## Normal API walkthrough
-
-Use the gateway as the client entry point: `http://localhost:8080`.
-
-**List departments**
-
-```http
-GET http://localhost:8080/api/v1/departments
-```
-
-Repeat this with two Department instances running. Compare `instanceId` to see client-side load balancing.
-
-**List employees**
-
-```http
-GET http://localhost:8080/api/v1/employees
-```
-
-Two employees are seeded automatically. Their department information is fetched remotely, not joined through a local database relationship.
-
-**Create employee**
-
-```http
-POST http://localhost:8080/api/v1/employees
-Content-Type: application/json
-
-{
-  "employeeCode": "EMP-2001",
-  "fullName": "Ananya Rao",
-  "email": "ananya.rao@example.com",
-  "departmentId": 1,
-  "salary": 85000
-}
-```
-
-The employee service checks the department through service discovery before writing to its own database.
-
-## Manager-ready demonstrations
-
-### Demo 1 — Service discovery + dynamic load balancing
-
-1. Run Department Service on 8082 and 8084.
-2. Confirm both registrations in Eureka.
-3. Repeat `GET /api/v1/departments` through the gateway.
-4. Compare `instanceId` in the response.
-5. Stop one instance and continue sending requests.
-6. Explain logical service names, Eureka heartbeats and client-side load balancing.
-
-**Proof:** No service IP or port is hardcoded in the gateway route.
-
-### Demo 2 — Circuit breaker + graceful degradation
-
-Use only one Department instance for deterministic results.
-
-1. Call `GET http://localhost:8080/api/v1/employees/1` once.
-2. Enable the department failure switch:
-
-```http
-POST http://localhost:8082/api/v1/demo/failure?enabled=true
-```
-
-3. Call the employee GET endpoint at least four times.
-4. The Department endpoint returns 503. After the configured failure threshold, the employee response exposes a department object with `status: DEGRADED` and `instanceId: CIRCUIT-BREAKER-FALLBACK`.
-5. Inspect Employee Service logs for CircuitBreaker transitions.
-6. Restore the dependency:
-
-```http
-POST http://localhost:8082/api/v1/demo/failure?enabled=false
-```
-
-7. Wait for the ten-second open-state window and retry to observe recovery.
-
-**Proof:** A dependency outage does not have to take down every upstream read endpoint. The fallback is explicit in the API response.
-
-### Demo 3 — Gateway route misconfiguration
-
-1. Verify `GET /api/v1/employees` works through port 8080.
-2. Temporarily change the employee route predicate in `GatewayRoutes.java` from `/api/v1/employees/**` to `/wrong/employees/**`.
-3. Restart Gateway and call the original URL: observe 404.
-4. Restore the route and restart.
-
-**Proof:** A healthy service can still be unreachable due to a gateway route/predicate mistake.
-
-### Demo 4 — Correlation ID across services
-
-1. Send `X-Correlation-Id: WEEK6-DEMO-001` with a request.
-2. Inspect gateway logs and the service response.
-3. Check the response header and JSON response.
-4. Repeat without the header; Gateway generates a UUID.
-
-**Proof:** One request identifier follows a request across service boundaries.
-
-## Health and dashboards
-
-- Eureka: http://localhost:8761
-- Gateway health: http://localhost:8080/actuator/health
-- Gateway routes: http://localhost:8080/actuator/gateway/routes
-- Employee health: http://localhost:8081/actuator/health
-- Department health: http://localhost:8082/actuator/health
-
-## Design notes
-
-- Eureka is a registry, not a proxy. Clients resolve service IDs and load-balance locally.
-- Gateway handles external client routing; Employee calls Department using a load-balanced RestClient.
-- Each service owns its data. Cross-service JPA relationships are deliberately avoided.
-- The failure switch is an unauthenticated local demo endpoint. Never expose it in production.
-- H2 is in-memory; restarting a service resets its demo data.
-- Circuit-breaker fallback is not a replacement for a business recovery workflow.
-- The Week 6 HR core carries forward the Week 5 Kafka/RabbitMQ messaging features; the new microservice modules demonstrate synchronous service-to-service communication and discovery.
-
-## Troubleshooting
-
-- Start Eureka before the other services and wait for registration.
-- If Gateway returns 503, confirm the target service is registered and healthy.
-- If the second Department instance is missing, check port 8084 and set the environment variables in that same terminal.
-- If Maven cannot resolve dependencies, build from this Week 6 parent POM and check Maven Central connectivity.
+This demonstrates after-commit publishing, but it is not yet the Transactional Outbox Pattern. If MySQL commits and the broker is unavailable, the event can still be lost. A durable outbox table, retry mechanism, idempotent consumer and dead-letter queue are suitable next steps.
