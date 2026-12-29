@@ -15,7 +15,7 @@ The original Week 5 files in `src/main/java/week_5` are not modified. This is a 
 From repository root:
 
 ```powershell
-mvn -f week_6/hr-management-core/pom.xml clean verify
+mvn -f src/main/java/week_6/hr-management-core/pom.xml clean verify
 ```
 
 Create a separate MySQL database for this Week 6 carry-forward instance:
@@ -29,7 +29,7 @@ The copied Week 6 configuration already uses database `week6db`, port `8091`, an
 Run the app:
 
 ```powershell
-mvn -f week_6/hr-management-core/pom.xml spring-boot:run
+mvn -f src/main/java/week_6/hr-management-core/pom.xml spring-boot:run
 ```
 
 The copied application defaults to port 8082 and the copied MySQL configuration; change its port to 8091 for a side-by-side run with Week 5.
