@@ -89,7 +89,6 @@ Open another terminal:
 
 ```powershell
 $env:SERVER_PORT="8084"
-$env:EUREKA_INSTANCE_INSTANCE_ID="department-service:8084"
 mvn -f week_6/pom.xml -pl department-service spring-boot:run
 ```
 
