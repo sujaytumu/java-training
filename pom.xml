@@ -63,7 +63,11 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
-                <configuration><release>21</release></configuration>
+                <configuration>
+                    <release>21</release>
+                    <!-- Week 6 contains an exact Week 5 source mirror for comparison; its runnable copy is built by the Week 6 module. Exclude the mirror to avoid duplicate week_5 package classes. -->
+                    <excludes><exclude>week_6/**/*.java</exclude></excludes>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
