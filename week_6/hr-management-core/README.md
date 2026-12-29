@@ -24,7 +24,7 @@ Create a separate MySQL database for this Week 6 carry-forward instance:
 CREATE DATABASE week6db;
 ```
 
-Before running, set the Week 6 datasource URL to `week6db` in `src/main/resources/week_5/resources/application-mysql.properties` (and adjust credentials as needed). Keep Week 5's original `week5db` properties unchanged in the original Week 5 directory.
+The copied Week 6 configuration already uses database `week6db`, port `8091`, and consumer group `week6-hr-analytics`. Adjust credentials with `DB_USERNAME` and `DB_PASSWORD` if needed. Week 5's original `week5db` properties remain unchanged.
 
 Run the app:
 

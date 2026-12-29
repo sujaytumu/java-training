@@ -11,6 +11,7 @@
     <module>department-service</module>
     <module>employee-service</module>
     <module>api-gateway</module>
+    <module>hr-management-core</module>
   </modules>
   <properties>
     <java.version>21</java.version>
