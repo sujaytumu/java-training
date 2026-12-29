@@ -1,6 +1,6 @@
 # Week 6 — Microservices Control Plane & HR Services
 
-Week 6 is a **standalone Maven multi-module project** at repository root. It sits beside the existing `src` project so the root Maven build cannot accidentally compile Week 6 classes or require Week 6 dependencies. Weeks 1–5 and the root pom.xml remain untouched.
+Week 6 is a **standalone Maven multi-module project** at repository root. It sits beside the existing `src` project so the root Maven build cannot accidentally compile Week 6 classes or require Week 6 dependencies. Weeks 1–5 and the root pom.xml remain untouched. The complete Week 5 HR application is copied into `hr-management-core/` as the Week 6 business-function baseline; its Week 6 copy uses port 8091 and database `week6db`.
 
 ## Architecture
 
@@ -23,6 +23,19 @@ Postman -> API Gateway :8080 -----+----------------------+
 ```
 
 Employee and Department own separate databases. Employee stores only a `departmentId`; it never creates a cross-service JPA relationship or foreign key.
+
+## Complete Week 5 carry-forward
+
+`hr-management-core/` contains all 46 tracked Week 5 files: the full HR API (Employee, Department, Attendance, Leave and Payroll), JWT/security, Redis, Kafka, RabbitMQ, audit, Flyway migrations, and broker Compose configuration. The original Week 5 directory is unchanged. The copied app retains its `week_5` Java package and is independently buildable.
+
+Build it directly:
+
+```powershell
+mvn -f week_6/hr-management-core/pom.xml clean verify
+mvn -f week_6/hr-management-core/pom.xml spring-boot:run
+```
+
+It uses port 8091 and `week6db`, so it can run beside the original Week 5 app. This is the complete Week 5 app carried forward; the smaller Employee/Department service modules below are the first microservice architecture demonstrations, not yet a full extraction of every HR domain.
 
 ## Stack
 
@@ -202,7 +215,7 @@ POST http://localhost:8082/api/v1/demo/failure?enabled=false
 - The failure switch is an unauthenticated local demo endpoint. Never expose it in production.
 - H2 is in-memory; restarting a service resets its demo data.
 - Circuit-breaker fallback is not a replacement for a business recovery workflow.
-- Week 5 remains the separate Kafka/RabbitMQ asynchronous messaging exercise.
+- The Week 6 HR core carries forward the Week 5 Kafka/RabbitMQ messaging features; the new microservice modules demonstrate synchronous service-to-service communication and discovery.
 
 ## Troubleshooting
 
